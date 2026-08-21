@@ -5,7 +5,7 @@
 **Author:** Tobias Arlt  
 **Institution:** Helmholtz-Zentrum Berlin
 
-AIR Suite combines model development and production inference for
+**AIR Suite** combines model development and production inference for
 restoration of grayscale TIFF tomography data:
 
 - **AIR Trainer** trains and compares restoration CNNs using paired
