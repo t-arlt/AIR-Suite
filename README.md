@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # AIR Suite v1.2.0
 
 <small>Autonomous Image Restoration</small>
@@ -221,3 +222,7 @@ include model ensembles, automatic video creation or a dry-run estimator.
 Restored images must be validated on representative experimental data. A
 visually plausible output is not evidence that phase boundaries, small
 structures or gray values are physically correct.
+=======
+# AIR-Suite
+A Modular Workflow for Deep-Learning-Based Image Restoration Framework for 4D Tomographic and Radiographic Imaging Datasets
+>>>>>>> f92e7df9f7fe9c88efe8cfa8c467e3c6aab4b703
