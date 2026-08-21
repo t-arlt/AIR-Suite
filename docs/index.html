@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>AIR Suite v1.2.0 · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link active" href="index.html">Suite overview</a>
+      <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link " href="operation.html">Trainer operation</a>
+      <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link " href="networks.html">Networks</a>
+      <a class="nav-link " href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link " href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link " href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link " href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link " href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Autonomous Image Restoration</p>
+        <h1>AIR Suite v1.2.0</h1>
+        <p class="lead">AIR Trainer v1.2.0 and AIR Inference Studio & Batch Processor in one shared, plug-in compatible project.</p>
+        <div class="badges"><span class="badge">Trainer + inference</span><span class="badge">Shared CNN plug-ins</span><span class="badge">CPU · CUDA · multi-GPU</span></div>
+      </div>
+    </header>
+    
+<section class="grid two">
+  <article class="card suite-card">
+    <img class="component-icon" src="assets/icon.png" alt="AIR Trainer icon">
+    <span class="kicker">Model development</span>
+    <h3>AIR Trainer v1.2.0</h3>
+    <p>Generate or index paired TIFF training data, train multiple CNN plug-ins, compare validation performance and save compatible checkpoints.</p>
+    <p><a class="button-link" href="trainer_overview.html">Open Trainer documentation</a></p>
+  </article>
+  <article class="card suite-card">
+    <img class="component-icon" src="assets/inference_icon.png" alt="AIR Inference icon">
+    <span class="kicker">Production restoration</span>
+    <h3>AIR Inference Studio &amp; Batch Processor</h3>
+    <p>Rank AIR Trainer checkpoints, preview one selected model and restore complete recursive TIFF folders without overwriting source data.</p>
+    <p><a class="button-link" href="inference_overview.html">Open Inference documentation</a></p>
+  </article>
+</section>
+
+<h2>One model definition from training to inference</h2>
+<p>AIR Suite does not duplicate network architectures. Both applications discover the same <code>net_*.py</code> plug-ins under <code>air_trainer/plugins/networks</code>. Checkpoints record the network name, file hash, base-channel count, task, loss, epoch and validation metrics. AIR Inference reconstructs the model from the same plug-in and verifies the stored network hash before loading weights.</p>
+
+<div class="workflow">
+  <div class="step"><strong>Train</strong><br>AIR Trainer v1.2.0</div>
+  <div class="arrow">→</div>
+  <div class="step"><strong>Rank</strong><br>Validation loss and metadata</div>
+  <div class="arrow">→</div>
+  <div class="step"><strong>Preview</strong><br>Interactive TIFF inspection</div>
+  <div class="arrow">→</div>
+  <div class="step"><strong>Process</strong><br>Recursive batch restoration</div>
+</div>
+
+<h2>Suite launcher and environment diagnostics</h2>
+<section class="grid two">
+  <article class="card"><span class="kicker">Environment</span><h3>Reference-version overview</h3><p>The AIR Suite launcher checks Python, all pinned runtime packages and NVIDIA driver CUDA capability. Matching versions are shown in green, differing versions in yellow and missing components in red.</p><p><a class="button-link" href="launcher.html">Launcher &amp; diagnostics</a></p></article>
+  <article class="card"><span class="kicker">Hardware</span><h3>CPU, RAM and GPU summary</h3><p>The launcher reports physical/logical CPU cores, total/available/free host memory and each detected NVIDIA GPU with name, VRAM and driver data without creating a PyTorch CUDA context.</p></article>
+</section>
+
+<h2>Shared design principles</h2>
+<section class="grid three">
+  <article class="card"><span class="kicker">Compatibility</span><h3>Shared TIFF and plug-in stack</h3><p>Normalization, signed-8-bit reinterpretation, model discovery and task metadata are shared between Trainer and Inference.</p></article>
+  <article class="card"><span class="kicker">CUDA stability</span><h3>Disposable child processes</h3><p>The GUI owns no CUDA context. Model scans, auto-batch probes and restoration workers run separately and can be terminated after OOM or launch failures.</p></article>
+  <article class="card"><span class="kicker">Traceability</span><h3>Checkpoints and CSV provenance</h3><p>Every restored file is linked to its model, epoch, validation metrics, normalization, tile settings, hardware selection and processing time.</p></article>
+  <article class="card"><span class="kicker">Data safety</span><h3>Original files remain untouched</h3><p>Results are written to a separate task-prefixed folder. Relative subfolder structure and numeric TIFF type are preserved.</p></article>
+  <article class="card"><span class="kicker">Scale</span><h3>Large-image tiled inference</h3><p>Overlapping tiles with weighted blending support images around 2500 × 2500 pixels and larger without requiring a full image on the GPU.</p></article>
+  <article class="card"><span class="kicker">Operation</span><h3>GUI, command line and Python API</h3><p>The same processing engine is available interactively, over SSH and from another Python program.</p></article>
+</section>
+
+<div class="callout warning"><strong>Scientific scope.</strong> Restoration confidence and no-reference indicators are not ground truth. Quantitative tomography conclusions still require representative validation data, acquisition knowledge and domain-specific plausibility checks.</div>
+
+    <footer>
+      <strong>AIR Suite v1.2.0</strong>
+      <span>Autonomous Image Restoration</span>
+      <span>Tobias Arlt · Helmholtz-Zentrum Berlin</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>Generators and comparison · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link " href="index.html">Suite overview</a>
+      <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link " href="operation.html">Trainer operation</a>
+      <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link " href="networks.html">Networks</a>
+      <a class="nav-link active" href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link " href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link " href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link " href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link " href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">AIR Trainer documentation</p>
+        <h1>Generators and comparison</h1>
+        <p class="lead">Four synthetic data plug-ins, their physical assumptions, mask semantics, compute demands and suitable use cases.</p>
+        <div class="badges"><span class="badge">4 built-in generators</span><span class="badge">Atomic TIFF quartets</span><span class="badge">Adaptive severity</span></div>
+      </div>
+    </header>
+    
+<h2>Generator role</h2>
+<p>A generator creates complete IMAGE/GT/MASK/JSON quartets in a CPU producer thread. The producer can run while a CNN is trained. Generated data become visible to the next round after all files are published.</p>
+<div class="table-wrap "><table><thead><tr><th>Generator</th><th>Task</th><th>Relative compute</th><th>Mask meaning</th><th>Primary advantage</th></tr></thead><tbody><tr><td><strong>Synthetic Denoising</strong><br><code>noise_denoising</code></td><td>denoising</td><td>Low to moderate</td><td>Strong noise deviations and hot pixels.</td><td>Broad denoising curriculum with mixed scales and multiple TIFF dtypes.</td></tr><tr><td><strong>Denoising · 1-5 px Microstructures</strong><br><code>noise_denoising_microstructures</code></td><td>denoising</td><td>Moderate</td><td>Strong noise deviations and hot pixels.</td><td>Explicitly challenges the CNN to retain tiny features instead of smoothing them away.</td></tr><tr><td><strong>CT Motion Artifact</strong><br><code>motion_artifact_ct</code></td><td>motion_artifact</td><td>Very high</td><td>Reference phantom / GT foreground.</td><td>Creates projection-inconsistent artifacts rather than adding image-space blur; appropriate for tomography motion studies.</td></tr><tr><td><strong>CT Ring Artifact</strong><br><code>ring_artifact_ct</code></td><td>ring_artifact</td><td>Low to moderate</td><td>GT-derived object structure; ring pixels are intentionally excluded.</td><td>Controllable radial artifacts, variable image sizes and optional 2500 × 2500 synthesis.</td></tr></tbody></table></div>
+
+<h2>Generator summaries</h2>
+<section class="grid two"><article class="card"><span class="kicker">gen_denoising.py</span><h3>Synthetic Denoising</h3><p><strong>Generation model:</strong> Structured synthetic grayscale images with gradients, fields, shapes, lines, textures and 1–5 px details; white, pink and hot-pixel noise.</p><p><strong>Mask:</strong> Strong noise deviations and hot pixels.</p><p class="good"><strong>Strength:</strong> Broad denoising curriculum with mixed scales and multiple TIFF dtypes.</p><p class="limit"><strong>Limitation:</strong> Synthetic texture statistics may not reproduce detector- or reconstruction-specific noise without parameter calibration.</p></article><article class="card"><span class="kicker">gen_denoising_microstructures.py</span><h3>Denoising · 1-5 px Microstructures</h3><p><strong>Generation model:</strong> The denoising generator with a much denser population of 1–5 px clean structures and slightly reduced maximum noise.</p><p><strong>Mask:</strong> Strong noise deviations and hot pixels.</p><p class="good"><strong>Strength:</strong> Explicitly challenges the CNN to retain tiny features instead of smoothing them away.</p><p class="limit"><strong>Limitation:</strong> Dense synthetic microstructures can exceed the feature density of some real materials and should be matched to the application.</p></article><article class="card"><span class="kicker">gen_motion_artifact.py</span><h3>CT Motion Artifact</h3><p><strong>Generation model:</strong> Moving and scaling 3-D ellipsoid phantom, projection acquisition over phases, optional Poisson noise, FBP and 3-D sub-pixel vibration up to 3 px.</p><p><strong>Mask:</strong> Reference phantom / GT foreground.</p><p class="good"><strong>Strength:</strong> Creates projection-inconsistent artifacts rather than adding image-space blur; appropriate for tomography motion studies.</p><p class="limit"><strong>Limitation:</strong> The single-ellipsoid phantom is simpler than real porous electrodes, multiphase cells and complex support structures.</p></article><article class="card"><span class="kicker">gen_ring_artifact.py</span><h3>CT Ring Artifact</h3><p><strong>Generation model:</strong> Structured clean images with full and partial concentric rings, intensity modulation, radial wobble, polarity variation, paired bands and weak white noise.</p><p><strong>Mask:</strong> GT-derived object structure; ring pixels are intentionally excluded.</p><p class="good"><strong>Strength:</strong> Controllable radial artifacts, variable image sizes and optional 2500 × 2500 synthesis.</p><p class="limit"><strong>Limitation:</strong> Image-space rings approximate detector-related artifacts but do not simulate a complete flat-field/calibration pipeline.</p></article></section>
+
+<h2>Data-type and size support</h2>
+<ul class="compact"><li>Denoising and ring generators can emit <code>uint8</code>, <code>uint16</code> and <code>float32</code> TIFFs.</li><li>The ring generator can use a fixed size or select from a configured list and can include 2500 × 2500 images.</li><li>The motion generator uses square CT reconstruction dimensions and a configurable output dtype.</li><li>Training uses aligned random crops, so mixed image sizes can coexist when each pair has matching dimensions.</li></ul>
+
+<h2>Adaptive generation</h2>
+<p>When adaptive difficulty is enabled, validation progress and hard-sample metadata influence future severity. The exact parameters depend on the generator: noise amplitudes and hot-pixel density for denoising, motion/scale/vibration characteristics for CT motion, and ring count/intensity/width/offset/noise for ring correction.</p>
+<div class="callout warning"><strong>Validation requirement.</strong> Adaptation optimizes performance against the current validation distribution. It does not prove that the generator matches a new detector, beamline, specimen or reconstruction pipeline. Calibrate synthetic ranges with representative real images.</div>
+
+    <footer><strong>AIR Suite v1.2.0</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+  </main>
+</body>
+</html>

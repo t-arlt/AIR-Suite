@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>Changelog · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+<button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link active" href="index.html">Suite overview</a>
+      <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link " href="operation.html">Trainer operation</a>
+      <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link " href="networks.html">Networks</a>
+      <a class="nav-link " href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link " href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link " href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link " href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link active" href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Version history</p>
+        <h1>Changelog</h1>
+        <p class="lead">Semantic suite releases and the retained AIR Trainer development stages.</p>
+        <div class="badges"><span class="badge">AIR Suite v1.2.0</span><span class="badge">Tobias Arlt</span><span class="badge">Helmholtz-Zentrum Berlin</span></div>
+      </div>
+    </header>
+    <h2>AIR Suite v1.2.0</h2>
+    <ul>
+      <li>Expanded the Suite launcher with Preferences, Help and manual Refresh controls.</li>
+      <li>Added reference-version diagnostics for Python, all pinned packages and NVIDIA CUDA-driver capability with green/yellow/red status text.</li>
+      <li>Added copyable system information for CPU cores, total/available/free RAM and NVIDIA GPU names, VRAM and driver data.</li>
+      <li>Added persistent user-profile launcher preferences.</li>
+      <li>Added a dedicated launcher help page and complete Trainer/Inference headless CLI option tables.</li>
+    </ul>
+    <h2>AIR Suite v1.1.0</h2>
+    <ul>
+      <li>Established <code>air_core</code> as the shared task, plug-in, TIFF, normalization, provenance and selection library.</li>
+      <li>Added formal <code>TaskSpec</code> contracts and common checkpoint manifests.</li>
+      <li>Inference now reuses the exact model-input training normalization stored by AIR Trainer.</li>
+      <li>Added multi-metric Selection Profiles and expanded model comparison.</li>
+      <li>Added architecture-signature compatibility so harmless source changes do not create false hash-mismatch failures.</li>
+      <li>Added reproducible run manifests, extended CSV provenance and a formal Python API.</li>
+      <li>Added common JSON run configurations for GUI-independent headless execution.</li>
+      <li>Improved preview navigation, cursor-centered mouse-wheel zoom, device reporting and model/image counts.</li>
+    </ul>
+    <h2>AIR Suite v1.0.0</h2>
+    <p>Combined AIR Trainer stage 06 and AIR Inference Studio &amp; Batch Processor in one repository with common network plug-ins, TIFF handling, CUDA process isolation and unified help.</p>
+    <h2>Earlier AIR Trainer stages</h2>
+    <table><thead><tr><th>Stage</th><th>Main capability introduced</th></tr></thead><tbody>
+      <tr><td>06</td><td>Ring-artifact task, ring generator, radial-gradient loss and expanded standard losses.</td></tr>
+      <tr><td>05</td><td>Selectable loss plug-ins and expanded task-specific objectives.</td></tr>
+      <tr><td>04</td><td>External PNG branding, indexed previews, real-data preview input and interactive GUI output.</td></tr>
+      <tr><td>03</td><td>Adaptive closed-loop strategy, CSV history, CNN tournament, dynamic patch/batch/width and headless CLI.</td></tr>
+      <tr><td>02</td><td>Modular package structure, improved settings, asynchronous producer and isolated CUDA workers.</td></tr>
+      <tr><td>01</td><td>Unified image-restoration training with generator and CNN plug-ins.</td></tr>
+    </tbody></table>
+    <p>The machine-readable repository history is also available in <code>CHANGELOG.md</code>.</p>
+    <footer><strong>AIR Suite v1.2.0</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+  </main>
+</body>
+</html>

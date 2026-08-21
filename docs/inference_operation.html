@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>GUI and recursive batch processing · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link " href="index.html">Suite overview</a>
+      <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link " href="operation.html">Trainer operation</a>
+      <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link " href="networks.html">Networks</a>
+      <a class="nav-link " href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link active" href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link " href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link " href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link " href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">AIR Inference operation</p>
+        <h1>GUI and recursive batch processing</h1>
+        <p class="lead">Select a model, inspect any image interactively and process complete folder trees while preserving source data.</p>
+        
+      </div>
+    </header>
+    
+
+<h2>GUI workflow</h2>
+<ol>
+<li>Select the input TIFF folder. The number of discovered images appears immediately beside the Browse button.</li>
+<li>Select the AIR Trainer model root. The number of analyzed checkpoints appears beside its Browse button.</li>
+<li>Choose a task and Selection Profile. Models are grouped by task and re-ranked without re-reading checkpoints.</li>
+<li>Select one compatible model and review its detailed metrics and provenance.</li>
+<li>Choose CPU or physical GPUs. All detected GPUs are selected by default and the Device status reflects this before a worker starts.</li>
+<li>Inspect the automatic first-image preview before batch processing.</li>
+<li>Keep the safe automatic output folder or choose another destination.</li>
+<li>Start processing and monitor file progress, current file, start time and estimated end time.</li>
+</ol>
+<h2>Interactive preview</h2>
+<p>The image browser lists all discovered TIFFs in deterministic relative-path order. Use Previous/Next or select any item. The preview supports Fit, 100%, toolbar zoom, cursor-centered mouse-wheel zoom, scrollbars and drag-panning. Double-click opens the PNG in the operating-system default viewer.</p>
+<h2>Network compatibility behavior</h2>
+<p>A source-file hash difference no longer automatically blocks preview. AIR compares the stored architecture signature and state-dictionary structure. Strict hash-only behavior remains available in Settings.</p>
+<h2>Default output location</h2>
+<pre>INPUT/
+└── AIR_results/
+    └── motion_YYYYMMDD_HHMMSS/
+        ├── restored TIFFs and original subfolder structure
+        ├── confidence TIFFs and preview PNGs
+        ├── inference_log.csv
+        ├── run_manifest.json
+        ├── inference_summary.png
+        └── model_ranking.png</pre>
+<h2>Resume behavior</h2>
+<p>Outputs are written atomically. With resume and skip-existing enabled, completed restored files are skipped after interruption or a fresh CUDA-worker restart. Original files are never overwritten.</p>
+
+    
+
+    <footer>
+      <strong>AIR Suite v1.2.0</strong>
+      <span>Autonomous Image Restoration</span>
+      <span>Tobias Arlt · Helmholtz-Zentrum Berlin</span>
+    </footer>
+  </main>
+</body>
+</html>

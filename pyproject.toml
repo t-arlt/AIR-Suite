@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "air-suite"
+version = "1.2.0"
+description = "AIR Trainer and AIR Inference Studio for tomography-oriented image restoration"
+readme = "README.md"
+requires-python = ">=3.9,<3.10"
+license = {file = "LICENSE"}
+authors = [
+  {name = "Tobias Arlt"}
+]
+keywords = [
+  "tomography",
+  "image restoration",
+  "denoising",
+  "motion artifacts",
+  "ring artifacts",
+  "pytorch"
+]
+
+[project.scripts]
+air-suite = "air_suite.launcher:main"
+air-trainer = "air_trainer.cli:main"
+air-inference = "air_inference.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["air_core*", "air_trainer*", "air_inference*", "air_suite*"]
+
+[tool.setuptools.package-data]
+air_trainer = ["assets/*.png", "plugins/**/*.py"]
+air_inference = ["assets/*.png"]
+air_suite = ["assets/*.png"]

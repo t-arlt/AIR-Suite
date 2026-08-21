@@ -1,0 +1,124 @@
+{
+    "application": {
+        "version": "1.2.0",
+        "recursive": true,
+        "resume": true,
+        "skip_existing": true,
+        "create_confidence_maps": true,
+        "create_preview_png": true,
+        "create_summary_graphs": true,
+        "maximum_retries": 3
+    },
+    "paths": {
+        "input_folder": "",
+        "output_folder": "",
+        "model_root": "",
+        "checkpoint": "",
+        "trainer_parameter_file": "config/trainer_parameters.json"
+    },
+    "model_selection": {
+        "selection_profile": "general",
+        "prefer_best_model": true,
+        "task_filter": "all",
+        "network_compatibility": "architecture"
+    },
+    "hardware": {
+        "device_mode": "auto",
+        "gpu_ids": null,
+        "use_amp": true,
+        "allow_tf32": true,
+        "batch_per_gpu": 2,
+        "cpu_batch_size": 1,
+        "auto_batch": {
+            "enabled": true,
+            "minimum_per_gpu": 1,
+            "maximum_per_gpu": 32,
+            "growth_factor": 2,
+            "safety_factor": 0.8,
+            "probe_timeout_seconds": 120,
+            "reuse_cache": true,
+            "retry_oom": true,
+            "retry_cuda_error": true
+        }
+    },
+    "inference": {
+        "tile_size": 512,
+        "overlap": 96,
+        "blend_mode": "hann",
+        "normalization_source": "checkpoint",
+        "normalization": "percentile",
+        "percentile_low": 0.5,
+        "percentile_high": 99.5,
+        "reinterpret_signed_8bit_as_uint8": true,
+        "confidence_error_percentile": 99.0,
+        "minimum_tile_multiple": 32
+    },
+    "provenance": {
+        "create_run_manifest": true,
+        "manifest_filename": "run_manifest.json",
+        "hash_input_files": true,
+        "hash_output_files": true
+    },
+    "output": {
+        "default_parent_name": "AIR_results",
+        "denoising_prefix": "denoise_",
+        "motion_prefix": "motion_",
+        "ring_prefix": "ring_",
+        "generic_prefix": "restore_",
+        "preserve_relative_structure": true,
+        "preserve_tiff_resolution": true,
+        "confidence_dtype": "uint16",
+        "csv_filename": "inference_log.csv",
+        "summary_png_filename": "inference_summary.png",
+        "ranking_png_filename": "model_ranking.png"
+    },
+    "preview": {
+        "automatic_first_image": true,
+        "maximum_display_size": 1400,
+        "heatmap_colormap": "jet",
+        "heatmap_alpha": 0.42,
+        "title_font_size": 18,
+        "cache_directory": ""
+    },
+    "gui": {
+        "window_width": 1580,
+        "window_height": 960,
+        "minimum_width": 1180,
+        "minimum_height": 760,
+        "font": "Segoe UI",
+        "mono_font": "Consolas",
+        "metric_interval_seconds": 1.5,
+        "metric_history": 120,
+        "progress_height": 10,
+        "progress_interval_ms": 18,
+        "progress_scanner_fraction": 0.1,
+        "progress_glow_segments": 11,
+        "header_height": 66,
+        "header_icon_size": 54,
+        "thumbnail_size": 86,
+        "preview_zoom_step": 1.2
+    },
+    "colors": {
+        "background": "#0b111a",
+        "panel": "#121b28",
+        "panel_alt": "#172334",
+        "input": "#0f1722",
+        "text": "#e8eef7",
+        "muted": "#8fa0b5",
+        "border": "#26374d",
+        "moonlight": "#0b4070",
+        "moonlight_active": "#9bc7ec",
+        "accent": "#3b82f6",
+        "success": "#22c55e",
+        "warning": "#f59e0b",
+        "danger": "#ef4444",
+        "log_background": "#09101a",
+        "graph_background": "#0c1521",
+        "gpu_curve": "#38bdf8",
+        "vram_curve": "#a78bfa",
+        "cpu_curve": "#34d399",
+        "ram_curve": "#fbbf24",
+        "progress_scanner": "#c4361d",
+        "progress_core": "#fa5b3e"
+    }
+}

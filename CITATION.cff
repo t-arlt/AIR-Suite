@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use AIR Suite in research or publications, please cite the software using these metadata."
+title: "AIR Suite: Autonomous Image Restoration"
+authors:
+  - family-names: "Arlt"
+    given-names: "Tobias"
+    affiliation: "Helmholtz-Zentrum Berlin"
+version: "1.2.0"
+type: software
+license: Apache-2.0
+abstract: >-
+  AIR Suite combines AIR Trainer and AIR Inference Studio & Batch Processor
+  with a shared task, network, normalization and provenance core. It supports
+  neural-network training, transparent checkpoint ranking, recursive TIFF
+  restoration, confidence maps, reproducible run manifests, CPU/CUDA
+  execution, multi-GPU processing and headless operation for tomography-
+  oriented denoising, motion-artifact correction and ring-artifact correction.
+keywords:
+  - image restoration
+  - tomography
+  - deep learning
+  - neural networks
+  - PyTorch
+  - CUDA
+  - batch inference
+  - reproducibility

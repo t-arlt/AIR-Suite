@@ -1,0 +1,18 @@
+{
+    "input_root": "/data/tomography",
+    "output_root": "/data/tomography_restored",
+    "gpu_ids": [0, 1],
+    "model": {
+        "model_root": "/data/air_training_runs",
+        "checkpoint": null,
+        "task": "motion_artifact",
+        "profile": "motion_artifact"
+    },
+    "parameter_file": "config/inference_parameters.json",
+    "settings_overrides": {
+        "inference": {
+            "tile_size": 512,
+            "overlap": 96
+        }
+    }
+}

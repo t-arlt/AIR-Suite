@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>Networks and architecture comparison · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link " href="index.html">Suite overview</a>
+      <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link " href="operation.html">Trainer operation</a>
+      <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link active" href="networks.html">Networks</a>
+      <a class="nav-link " href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link " href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link " href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link " href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link " href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">AIR Trainer documentation</p>
+        <h1>Networks and architecture comparison</h1>
+        <p class="lead">Five U-Net-family CNN plug-ins with quantitative size comparison, strengths, limitations and task guidance.</p>
+        <div class="badges"><span class="badge">5 built-in CNNs</span><span class="badge">Two output channels</span><span class="badge">Comparable training protocol</span></div>
+      </div>
+    </header>
+    
+<h2>Common network contract</h2>
+<p>All built-in CNNs accept a single normalized grayscale channel and return exactly two channels with the original spatial size:</p>
+<ul class="compact"><li><strong>Channel 0:</strong> auxiliary mask logits.</li><li><strong>Channel 1:</strong> restored intensity logits, converted through a sigmoid to [0, 1].</li><li><strong>Input multiple:</strong> 32 pixels for every built-in model.</li><li><strong>Task compatibility:</strong> denoising, motion-artifact correction and ring-artifact correction.</li></ul>
+<div class="callout">Parameter counts below use <code>input_channels=1</code>, <code>output_channels=2</code> and <code>base_channels=32</code>. Changing the base width changes both parameter count and activation memory substantially.</div>
+
+<h2>Comparison</h2>
+<div class="table-wrap "><table><thead><tr><th>Network</th><th>Parameters</th><th>Pooling stages</th><th>Normalization</th><th>Best fit</th></tr></thead><tbody><tr><td><strong>U-Net</strong><br><code>unet</code></td><td>7.76 M<br><small>29.6 MiB FP32 weights</small></td><td>4</td><td>BatchNorm</td><td>Balanced denoising, motion correction and ring correction.</td></tr><tr><td><strong>Attention U-Net</strong><br><code>attention_unet</code></td><td>7.85 M<br><small>29.9 MiB FP32 weights</small></td><td>4</td><td>BatchNorm</td><td>Localized bubbles, foreground-dominated motion artifacts and spatially sparse defects.</td></tr><tr><td><strong>Residual U-Net</strong><br><code>residual_unet</code></td><td>8.11 M<br><small>31.0 MiB FP32 weights</small></td><td>4</td><td>BatchNorm</td><td>Hard motion correction, mixed artifact severities and longer training campaigns.</td></tr><tr><td><strong>U-Net Small Bottleneck</strong><br><code>unet_small_bottleneck</code></td><td>8.35 M<br><small>31.9 MiB FP32 weights</small></td><td>5</td><td>GroupNorm</td><td>Memory-constrained GPUs, small batches and large image tiles; validate microstructure retention carefully.</td></tr><tr><td><strong>U-Net ASPP</strong><br><code>unet_aspp</code></td><td>9.34 M<br><small>35.6 MiB FP32 weights</small></td><td>4</td><td>BatchNorm</td><td>Large-scale ring patterns, broad motion artifacts and images requiring long-range context.</td></tr></tbody></table></div>
+
+<h2>Architecture summaries</h2>
+<section class="grid two"><article class="card"><span class="kicker">net_attention_unet.py</span><h3>Attention U-Net</h3><p>U-Net with attention gates that modulate all encoder skip tensors using decoder context.</p><p class="good"><strong>Strength:</strong> Can suppress irrelevant skip features and focus reconstruction on localized foreground or artifact regions.</p><p class="limit"><strong>Limitation:</strong> Gates add compute and may suppress subtle details when training data or mask supervision is insufficient.</p><div class="metric"><span>Parameters</span><div><strong>7.85 M</strong><div class="metric-bar"><span style="width:84.1%"></span></div></div></div></article><article class="card"><span class="kicker">net_residual_unet.py</span><h3>Residual U-Net</h3><p>Four pooling stages with residual double-convolution blocks and learned projections when channel counts change.</p><p class="good"><strong>Strength:</strong> Improved gradient flow and robust optimization for deeper or difficult restoration mappings.</p><p class="limit"><strong>Limitation:</strong> More operations and memory than the baseline; residual shortcuts can preserve unwanted low-level patterns if loss weighting is weak.</p><div class="metric"><span>Parameters</span><div><strong>8.11 M</strong><div class="metric-bar"><span style="width:86.9%"></span></div></div></div></article><article class="card"><span class="kicker">net_unet.py</span><h3>U-Net</h3><p>Four encoder pools, a 16× channel bottleneck, skip concatenations and a symmetric decoder.</p><p class="good"><strong>Strength:</strong> Strong baseline; transparent; usually the best first architecture for all three tasks.</p><p class="limit"><strong>Limitation:</strong> BatchNorm can be less stable at very small batches; standard skip paths can pass artifact features directly to the decoder.</p><div class="metric"><span>Parameters</span><div><strong>7.76 M</strong><div class="metric-bar"><span style="width:83.1%"></span></div></div></div></article><article class="card"><span class="kicker">net_unet_aspp.py</span><h3>U-Net ASPP</h3><p>Four pooling stages followed by atrous spatial pyramid pooling with multiple dilation rates and global pooling.</p><p class="good"><strong>Strength:</strong> Largest multi-scale context; useful for broad rings, extended streaks and globally correlated structures.</p><p class="limit"><strong>Limitation:</strong> Highest parameter count and compute demand; excessive context weighting can soften very small features.</p><div class="metric"><span>Parameters</span><div><strong>9.34 M</strong><div class="metric-bar"><span style="width:100.0%"></span></div></div></div></article><article class="card"><span class="kicker">net_unet_small_bottleneck.py</span><h3>U-Net Small Bottleneck</h3><p>Five pooling stages, a smaller spatial bottleneck, channels capped at 8× base and GroupNorm.</p><p class="good"><strong>Strength:</strong> Batch-size-independent normalization and reduced bottleneck spatial memory; useful when batch sizes are small.</p><p class="limit"><strong>Limitation:</strong> The extra downsampling can discard 1–5 px structures unless skip paths and detail-aware losses are effective.</p><div class="metric"><span>Parameters</span><div><strong>8.35 M</strong><div class="metric-bar"><span style="width:89.5%"></span></div></div></div></article></section>
+
+<h2>Selection guidance</h2>
+<table><thead><tr><th>Priority</th><th>Recommended starting choice</th><th>Reason</th></tr></thead><tbody>
+<tr><td>Transparent baseline</td><td>U-Net</td><td>Lowest complexity among the standard four-stage models and easy to compare against literature.</td></tr>
+<tr><td>Difficult optimization</td><td>Residual U-Net</td><td>Residual blocks improve gradient flow and tolerate deeper mappings.</td></tr>
+<tr><td>Localized artifacts</td><td>Attention U-Net</td><td>Attention gates can reduce irrelevant skip information.</td></tr>
+<tr><td>Long-range context</td><td>U-Net ASPP</td><td>Multi-dilation context is useful for broad rings and extended streaks.</td></tr>
+<tr><td>Small batch / constrained VRAM</td><td>U-Net Small Bottleneck</td><td>GroupNorm is independent of batch statistics; deeper spatial compression reduces bottleneck activation size.</td></tr>
+</tbody></table>
+
+<h2>CNN tournament</h2>
+<p>The autonomous strategy can train all networks, the top K networks, or focus on the current winner while periodically reintroducing other candidates. Compare validation loss together with PSNR, SSIM, MAE, edge retention and task-specific previews; one metric alone is not sufficient.</p>
+
+    <footer><strong>AIR Suite v1.2.0</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+  </main>
+</body>
+</html>

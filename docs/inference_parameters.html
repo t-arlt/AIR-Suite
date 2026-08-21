@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>Inference parameter reference · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link " href="index.html">Suite overview</a>
+      <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link " href="operation.html">Trainer operation</a>
+      <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link " href="networks.html">Networks</a>
+      <a class="nav-link " href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link " href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link active" href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link " href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link " href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Configuration</p>
+        <h1>Inference parameter reference</h1>
+        <p class="lead">Practical settings for recursive processing, model safety, auto-batch probing, normalization, tiling and output generation.</p>
+        
+      </div>
+    </header>
+    
+<h2>Application and paths</h2>
+<div class="table-wrap"><table><thead><tr><th>JSON path</th><th>Default</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>application.recursive</code></td><td> true </td><td>Search nested input folders.</td></tr>
+<tr><td><code>application.resume</code></td><td>true</td><td>Retain completed outputs after interruption.</td></tr>
+<tr><td><code>application.skip_existing</code></td><td>true</td><td>Skip atomically completed restored TIFFs.</td></tr>
+<tr><td><code>paths.trainer_parameter_file</code></td><td><code>config/trainer_parameters.json</code></td><td>Source of Trainer normalization settings used for real-data inference.</td></tr>
+<tr><td><code>model_selection.verify_network_hash</code></td><td>true</td><td>Block checkpoint loading when the current <code>net_*.py</code> differs from training.</td></tr>
+</tbody></table></div>
+<h2>Hardware and auto-batch</h2>
+<div class="table-wrap"><table><thead><tr><th>JSON path</th><th>Default</th><th>Recommended use</th></tr></thead><tbody>
+<tr><td><code>hardware.use_amp</code></td><td>true</td><td>Mixed-precision CUDA inference. Disable for numerical troubleshooting or unsupported GPUs.</td></tr>
+<tr><td><code>hardware.batch_per_gpu</code></td><td>2</td><td>Fallback tile batch when automatic probing is disabled or unsuccessful.</td></tr>
+<tr><td><code>hardware.auto_batch.enabled</code></td><td>true</td><td>Probe candidate tile batches in disposable CUDA processes.</td></tr>
+<tr><td><code>hardware.auto_batch.minimum_per_gpu</code></td><td>1</td><td>Smallest candidate batch.</td></tr>
+<tr><td><code>hardware.auto_batch.maximum_per_gpu</code></td><td>32</td><td>Hard search limit. Reduce for very large tiles or limited VRAM.</td></tr>
+<tr><td><code>hardware.auto_batch.safety_factor</code></td><td>0.80</td><td>Fraction of the largest successful candidate used for production.</td></tr>
+</tbody></table></div>
+<h2>Tiling and normalization</h2>
+<div class="table-wrap"><table><thead><tr><th>JSON path</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>inference.tile_size</code></td><td>512</td><td>Square tile edge. It is rounded upward to the network input multiple.</td></tr>
+<tr><td><code>inference.overlap</code></td><td>96</td><td>Shared border between adjacent tiles. Typical range: 32–160 px.</td></tr>
+<tr><td><code>inference.blend_mode</code></td><td><code>hann</code></td><td>Weighted overlap reconstruction. <code>uniform</code> is available for diagnostics.</td></tr>
+<tr><td><code>inference.normalization_source</code></td><td><code>trainer_real_preview</code></td><td>Use AIR Trainer real-preview normalization; alternatives are <code>trainer_training</code> and local inference values.</td></tr>
+<tr><td><code>inference.percentile_low/high</code></td><td>0.5 / 99.5</td><td>Robust limits when percentile normalization is active.</td></tr>
+<tr><td><code>inference.confidence_error_percentile</code></td><td>99.0</td><td>Residual scale used in the confidence proxy. Typical range: 95–99.9.</td></tr>
+</tbody></table></div>
+<h2>Output and preview</h2>
+<p>Task prefixes, confidence data type, CSV name, graph names, heatmap opacity, colormap and GUI dimensions are configurable in <code>config/inference_parameters.json</code> or the Inference settings dialog.</p>
+
+    <footer>
+      <strong>AIR Suite v1.2.0</strong>
+      <span>Autonomous Image Restoration</span>
+      <span>Tobias Arlt · Helmholtz-Zentrum Berlin</span>
+    </footer>
+  </main>
+</body>
+</html>

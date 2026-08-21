@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>Requirements and installation · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link " href="index.html">Suite overview</a>
+      <a class="nav-link active" href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link " href="operation.html">Trainer operation</a>
+      <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link " href="networks.html">Networks</a>
+      <a class="nav-link " href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link " href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link " href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link " href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link " href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">AIR Suite documentation</p>
+        <h1>Requirements and installation</h1>
+        <p class="lead">Pinned Python 3.9 packages, environment setup, verification and platform-specific startup.</p>
+        <div class="badges"><span class="badge">Python 3.9</span><span class="badge">PyTorch 2.7.1 + CUDA 11.8</span><span class="badge">Windows and Linux</span></div>
+      </div>
+    </header>
+    
+<h2>Validated software environment</h2>
+<p>The following versions define the reference environment for AIR Trainer v1.2.0. Use an isolated environment; mixing pip and Conda builds of NumPy, MKL, OpenMP and PyTorch in one environment can cause duplicate runtime errors.</p>
+<div class="table-wrap "><table><thead><tr><th>Component</th><th>Version</th><th>Role</th></tr></thead><tbody><tr><td>Python</td><td><code>3.9</code></td><td>64-bit interpreter</td></tr><tr><td>NumPy</td><td><code>1.24.3</code></td><td>Array operations and FFT support</td></tr><tr><td>Pillow</td><td><code>11.3.0</code></td><td>TIFF fallback, rotation and drawing</td></tr><tr><td>SciPy</td><td><code>1.13.1</code></td><td>Filtering, morphology and synthetic fields</td></tr><tr><td>Matplotlib</td><td><code>3.9.0</code></td><td>GUI graphs and preview figures</td></tr><tr><td>tifffile</td><td><code>2023.8.12</code></td><td>Native numerical TIFF I/O</td></tr><tr><td>psutil</td><td><code>7.0.0</code></td><td>CPU and RAM monitoring</td></tr><tr><td>Numba</td><td><code>0.60.0</code></td><td>Accelerated Radon and backprojection kernels</td></tr><tr><td>PyTorch</td><td><code>2.7.1+cu118</code></td><td>CNN training and CUDA execution</td></tr><tr><td>torchvision</td><td><code>0.22.1+cu118</code></td><td>Validated companion package</td></tr></tbody></table></div>
+
+<h2>Hardware and operating system</h2>
+<div class="grid two">
+  <article class="card"><h3>Minimum</h3><ul class="compact"><li>64-bit Windows or Linux</li><li>Python 3.9</li><li>At least 16 GB system RAM for moderate 2-D training</li><li>CPU operation is supported</li><li>Enough disk space for generated TIFF quartets and checkpoints</li></ul></article>
+  <article class="card"><h3>Recommended</h3><ul class="compact"><li>NVIDIA GPU with a driver compatible with CUDA 11.8 wheels</li><li>16–24 GB VRAM for 512 px patches and larger CNNs</li><li>32 GB or more system RAM for CT generation and large datasets</li><li>Fast local SSD for TIFF datasets</li><li><code>nvidia-smi</code> available in PATH</li></ul></article>
+</div>
+
+<h2>Recommended installation with Miniconda</h2>
+<h3>Windows</h3>
+<ol class="compact">
+  <li>Install 64-bit Miniconda.</li>
+  <li>Open an Anaconda Prompt in the AIR Suite directory.</li>
+  <li>Create and activate the environment:</li>
+</ol>
+<pre>conda create -n air-suite python=3.9 tk -y
+conda activate air-suite
+python -m pip install --upgrade pip setuptools wheel</pre>
+<p>Install the numerical and GUI dependencies:</p>
+<pre>python -m pip install numpy==1.24.3 Pillow==11.3.0 scipy==1.13.1 matplotlib==3.9.0 tifffile==2023.8.12 psutil==7.0.0 numba==0.60.0</pre>
+<p>Install the CUDA 11.8 PyTorch wheels:</p>
+<pre>python -m pip install torch==2.7.1+cu118 torchvision==0.22.1+cu118 --index-url https://download.pytorch.org/whl/cu118</pre>
+
+<h3>Linux</h3>
+<ol class="compact">
+  <li>Install 64-bit Miniconda or Mambaforge.</li>
+  <li>Create the same isolated Python 3.9 environment:</li>
+</ol>
+<pre>conda create -n air-suite python=3.9 tk -y
+conda activate air-suite
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install numpy==1.24.3 Pillow==11.3.0 scipy==1.13.1 matplotlib==3.9.0 tifffile==2023.8.12 psutil==7.0.0 numba==0.60.0
+python -m pip install torch==2.7.1+cu118 torchvision==0.22.1+cu118 --index-url https://download.pytorch.org/whl/cu118</pre>
+<p>On a desktop Linux installation, a system Tk package may be required if it is not supplied by Conda. Headless CLI operation does not open a Tk window.</p>
+
+
+<h2>Automated installer scripts</h2>
+<p>The repository includes reference installers that create Python 3.9 environments and install the pinned package set:</p>
+<pre>scripts\install_windows_py39.bat cu118 air_suite_py39
+scripts/install_linux_py39.sh cu118 air_suite_py39</pre>
+<p>Use <code>cpu</code> instead of <code>cu118</code> for a CPU-only PyTorch environment.</p>
+
+<h2>Launcher environment verification</h2>
+<p>Start <code>python run_suite.py</code> for a visual environment check. The launcher compares the active Python interpreter and installed package metadata with the pinned reference versions. It also queries <code>nvidia-smi</code> for NVIDIA GPU, VRAM, driver and CUDA-capability information.</p>
+<ul class="compact">
+  <li><strong>Green text</strong>: matching reference version or compatible NVIDIA driver CUDA capability.</li>
+  <li><strong>Yellow text</strong>: component is installed but its version differs from the reference.</li>
+  <li><strong>Red text</strong>: package, NVIDIA GPU or <code>nvidia-smi</code> is missing.</li>
+</ul>
+<p>The same launcher displays physical/logical CPU cores and total, available and free system memory. See <a href="launcher.html">Suite launcher &amp; diagnostics</a> for details.</p>
+<div class="callout warning"><strong>Version check versus workload test.</strong> A green CUDA line means that the NVIDIA driver reports capability compatible with the CUDA 11.8 PyTorch wheel. It does not replace the real CUDA workload tests described under <a href="cuda_headless.html">CUDA, multi-GPU and headless operation</a>.</div>
+
+<h2>Verification</h2>
+<pre>python -c "import numpy, PIL, scipy, matplotlib, tifffile, psutil, numba, torch, torchvision; print('NumPy', numpy.__version__); print('Pillow', PIL.__version__); print('SciPy', scipy.__version__); print('Matplotlib', matplotlib.__version__); print('tifffile', tifffile.__version__); print('psutil', psutil.__version__); print('Numba', numba.__version__); print('PyTorch', torch.__version__); print('torchvision', torchvision.__version__); print('CUDA available', torch.cuda.is_available()); print('Visible GPUs', torch.cuda.device_count())"</pre>
+
+<h2>Starting the application</h2>
+<div class="grid two">
+  <article class="card"><h3>Windows GUI</h3><pre>conda activate air-suite
+start_suite_windows.bat</pre><p>Alternatively run <code>python run_suite.py</code>, <code>python run_trainer.py</code>, or <code>python run_inference.py</code>.</p></article>
+  <article class="card"><h3>Linux GUI</h3><pre>conda activate air-suite
+chmod +x start_suite_linux.sh
+./start_suite_linux.sh</pre><p>For SSH or servers without a display, use <a href="cuda_headless.html">headless mode</a>.</p></article>
+</div>
+
+<div class="callout warning">
+  <strong>OpenMP runtime conflicts.</strong> The start scripts set <code>KMP_DUPLICATE_LIB_OK=TRUE</code> and limit OpenMP/MKL/OpenBLAS threads to reduce conflicts. This is a compatibility workaround. A clean environment with one coherent NumPy/SciPy/PyTorch stack remains the preferred solution.
+</div>
+
+
+<h2>AIR Inference installation</h2>
+<p>AIR Inference uses exactly the same Python environment and packages as AIR Trainer. No additional runtime package is required. After installation, verify both entry points:</p>
+<pre>python run_trainer.py --help
+python run_inference.py --help
+python run_inference.py --list-models --model-root PATH_TO_TRAINER_RUNS</pre>
+
+    <footer><strong>AIR Suite v1.2.0</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# AIR runtime outputs
+AIR_results/
+motion_*/
+denoise_*/
+ring_*/
+restore_*/
+*.tmp
+*.log
+
+# Large model and training artifacts
+*.pt
+*.pth
+*.ckpt

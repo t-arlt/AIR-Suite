@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>Data layout and outputs · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link " href="index.html">Suite overview</a>
+      <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link " href="operation.html">Trainer operation</a>
+      <a class="nav-link active" href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link " href="networks.html">Networks</a>
+      <a class="nav-link " href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link " href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link " href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link " href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link " href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">AIR Trainer documentation</p>
+        <h1>Data layout and outputs</h1>
+        <p class="lead">Required paired-TIFF structure, generated sample quartets, checkpoints, previews and CSV history.</p>
+        <div class="badges"><span class="badge">Recursive TIFF indexing</span><span class="badge">Atomic sample publication</span><span class="badge">CSV traceability</span></div>
+      </div>
+    </header>
+    
+<h2>Existing training-data layout</h2>
+<pre class="path-tree">DATASET_ROOT/
+├── IMAGES/
+│   ├── sample_0001.tif
+│   └── subfolder/sample_0002.tiff
+├── GT/
+│   ├── sample_0001_GT.tif
+│   └── subfolder/sample_0002_GT.tiff
+├── MASK/                         # optional
+│   ├── sample_0001_MASK.tif
+│   └── subfolder/sample_0002_MASK.tiff
+└── JSON/                         # optional
+    ├── sample_0001.json
+    └── subfolder/sample_0002.json</pre>
+<p><code>GT/sample_0001.tif</code> is also accepted when no <code>_GT</code> suffix is used. Subfolders are scanned recursively and preserved in the sample identifier. IMAGE and GT must have identical 2-D shapes.</p>
+
+<h3>Optional masks</h3>
+<p>If no mask file exists, AIR Trainer derives a binary mask from the normalized absolute IMAGE–GT difference using <code>training.mask_derive_threshold</code>. Generator-specific masks have different meanings:</p>
+<ul class="compact">
+  <li><strong>Denoising:</strong> strong noise deviations and hot pixels.</li>
+  <li><strong>Motion artifact:</strong> the phantom / GT foreground.</li>
+  <li><strong>Ring artifact:</strong> GT-derived object structure only; rings are deliberately excluded.</li>
+</ul>
+
+<h2>Task output layout</h2>
+<pre class="path-tree">WORK_ROOT/
+└── &lt;task&gt;/
+    ├── dataset/
+    │   ├── IMAGES/
+    │   ├── GT/
+    │   ├── MASK/
+    │   └── JSON/
+    ├── checkpoints/
+    │   └── &lt;network&gt;/
+    ├── logs/
+    │   ├── training_overview.csv
+    │   └── ...
+    ├── previews/
+    │   ├── preview_000001_....png
+    │   └── preview_000002_....png
+    └── cache/</pre>
+
+<h2>Generated sample quartet</h2>
+<table><thead><tr><th>File</th><th>Role</th></tr></thead><tbody>
+<tr><td><code>IMAGES/&lt;id&gt;.tif</code></td><td>Corrupted network input. It is written last so the dataset index does not see incomplete samples.</td></tr>
+<tr><td><code>GT/&lt;id&gt;_GT.tif</code></td><td>Clean restoration target.</td></tr>
+<tr><td><code>MASK/&lt;id&gt;_MASK.tif</code></td><td>Task-dependent auxiliary supervision mask.</td></tr>
+<tr><td><code>JSON/&lt;id&gt;.json</code></td><td>Generator parameters, severity, task, data type and traceability metadata.</td></tr>
+</tbody></table>
+
+<h2>Training overview CSV</h2>
+<p><code>logs/training_overview.csv</code> is the compact cross-network record. One row is appended per completed epoch. Key columns include:</p>
+<div class="grid two">
+  <article class="card"><h3>Training state</h3><p>Time, round, task, network, loss, epoch, dataset size, patch size, base channels, batch per GPU, GPU count and total batch.</p></article>
+  <article class="card"><h3>Quality and adaptation</h3><p>Train loss, validation loss, PSNR, SSIM, MAE, mask Dice, VRAM peak, learning rate, weight decay, loss scales, augmentation strength and JSON hyperparameters.</p></article>
+</div>
+
+<h2>Previews</h2>
+<p>Preview filenames use a persistent running index to preserve temporal order. Validation previews contain input, ground truth, restoration and a confidence heat-map overlay. Real-data previews contain no ground truth and clearly mark that panel. Large real TIFFs are processed in overlapping tiles.</p>
+
+<h2>Checkpoints</h2>
+<p>Each CNN has its own checkpoint directory. The checkpoint contains model weights, optimizer and scheduler state, active loss, hyperparameters, epoch counters and history. Checkpoints are task- and architecture-specific; do not assume interchangeability between different CNN plug-ins or base-channel widths.</p>
+
+    <footer><strong>AIR Suite v1.2.0</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>Suite launcher and diagnostics · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link " href="index.html">Suite overview</a>
+      <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link active" href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link " href="operation.html">Trainer operation</a>
+      <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link " href="networks.html">Networks</a>
+      <a class="nav-link " href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link " href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link " href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link " href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link " href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">AIR Suite documentation</p>
+        <h1>Suite launcher and diagnostics</h1>
+        <p class="lead">Start either AIR application and inspect the active Python environment, CUDA-driver compatibility and host hardware before a run.</p>
+        <div class="badges"><span class="badge">Environment check</span><span class="badge">System information</span><span class="badge">No GUI CUDA context</span></div>
+      </div>
+    </header>
+
+<h2>Start the launcher</h2>
+<pre>python run_suite.py</pre>
+<p>The launcher provides direct buttons for <strong>AIR Trainer</strong> and <strong>AIR Inference Studio &amp; Batch Processor</strong>. Starting a component creates a separate Python process. The launcher itself does not import PyTorch and does not create a CUDA context.</p>
+
+<h2>Environment status</h2>
+<p>The environment table compares the active interpreter and installed distributions with the AIR reference environment. Package versions are obtained from Python package metadata; NVIDIA information is obtained through <code>nvidia-smi</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Text color</th><th>Meaning</th><th>Action</th></tr></thead><tbody>
+<tr><td><strong style="color:#22c55e">Green</strong></td><td>The detected version matches the pinned AIR reference, or the NVIDIA driver reports CUDA capability compatible with the CUDA 11.8 PyTorch build.</td><td>No version correction is indicated.</td></tr>
+<tr><td><strong style="color:#f59e0b">Yellow</strong></td><td>The component exists but its version differs from the reference environment.</td><td>Review <a href="requirements.html">Requirements &amp; installation</a> before reproducible work.</td></tr>
+<tr><td><strong style="color:#ef4444">Red</strong></td><td>The package, NVIDIA GPU or <code>nvidia-smi</code> was not detected.</td><td>Install the missing component or use CPU operation where appropriate.</td></tr>
+</tbody></table></div>
+<div class="callout warning"><strong>CUDA interpretation.</strong> The launcher checks the PyTorch wheel version and the CUDA capability reported by the NVIDIA driver. This is a compatibility check, not a full CUDA workload test. Use the included hardware tests before long GPU runs.</div>
+
+<h2>Reference versions checked by the launcher</h2>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Required</th></tr></thead><tbody>
+<tr><td>Python</td><td><code>3.9</code></td></tr>
+<tr><td>NumPy</td><td><code>1.24.3</code></td></tr>
+<tr><td>Pillow</td><td><code>11.3.0</code></td></tr>
+<tr><td>SciPy</td><td><code>1.13.1</code></td></tr>
+<tr><td>Matplotlib</td><td><code>3.9.0</code></td></tr>
+<tr><td>tifffile</td><td><code>2023.8.12</code></td></tr>
+<tr><td>psutil</td><td><code>7.0.0</code></td></tr>
+<tr><td>Numba</td><td><code>0.60.0</code></td></tr>
+<tr><td>PyTorch</td><td><code>2.7.1+cu118</code></td></tr>
+<tr><td>torchvision</td><td><code>0.22.1+cu118</code></td></tr>
+<tr><td>NVIDIA driver CUDA capability</td><td><code>&gt;= 11.8</code> for the CUDA 11.8 wheel</td></tr>
+</tbody></table></div>
+
+<h2>System information</h2>
+<p>The right-hand panel is plain text so it can be copied into support notes or experiment records. It reports:</p>
+<ul class="compact">
+  <li>physical and logical CPU-core counts;</li>
+  <li>total, available and free system memory;</li>
+  <li>every NVIDIA GPU detected by <code>nvidia-smi</code>;</li>
+  <li>GPU name, total VRAM, currently free VRAM and driver version;</li>
+  <li>the CUDA capability version reported by the NVIDIA driver.</li>
+</ul>
+<p>System information can refresh automatically without opening a PyTorch CUDA context.</p>
+
+<h2>Preferences</h2>
+<p>The <strong>Preferences</strong> button opens launcher-only settings. These settings do not replace Trainer or Inference application parameters.</p>
+<div class="table-wrap"><table><thead><tr><th>Preference</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>Check package and CUDA versions at startup</td><td>Runs the environment comparison automatically when the launcher opens.</td></tr>
+<tr><td>Refresh system information automatically</td><td>Periodically updates CPU/RAM/GPU hardware details.</td></tr>
+<tr><td>Refresh interval [s]</td><td>Sets the system-information refresh period from 1 to 300 seconds.</td></tr>
+<tr><td>Keep launcher open after starting a component</td><td>Controls whether the launcher remains available after starting Trainer or Inference.</td></tr>
+</tbody></table></div>
+<p>Launcher preferences are stored in the user profile at <code>~/.air_suite/launcher_preferences.json</code>. The environment variable <code>AIR_SUITE_PREFERENCES</code> can point to another preference file.</p>
+
+<h2>Help and manual refresh</h2>
+<p><strong>Help</strong> opens this documentation portal in the system browser. <strong>Refresh</strong> reruns the package/CUDA check and immediately requests a new hardware snapshot.</p>
+
+<h2>GPU verification before production work</h2>
+<p>For an actual CUDA forward/backward workload, use the hardware tests documented under <a href="cuda_headless.html">CUDA, multi-GPU and headless operation</a>. This separates lightweight launcher diagnostics from workload-level validation.</p>
+
+    <footer><strong>AIR Suite v1.2.0</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+  </main>
+</body>
+</html>

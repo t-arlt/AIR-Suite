@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>Shared core and model compatibility · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link " href="index.html">Suite overview</a>
+      <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link " href="operation.html">Trainer operation</a>
+      <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link " href="networks.html">Networks</a>
+      <a class="nav-link " href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link " href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link " href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link active" href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link " href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">AIR Suite architecture</p>
+        <h1>Shared core and model compatibility</h1>
+        <p class="lead">How AIR Trainer and AIR Inference use the same networks, TIFF normalization and task metadata without duplicating scientific definitions.</p>
+        
+      </div>
+    </header>
+    
+
+<h2>One scientific contract for both applications</h2>
+<p><code>air_core</code> is the common library below AIR Trainer and AIR Inference. It contains formal task definitions, plug-in discovery, TIFF I/O, normalization policies, checkpoint provenance, model-selection profiles and inference run manifests. Application-specific packages call this library rather than maintaining independent scientific definitions.</p>
+<div class="table-wrap"><table><thead><tr><th>Shared component</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>air_core.tasks.TaskSpec</code></td><td>Defines task name, channels, mask semantics, restored-output semantics, default loss, compatible generators, selection profile and output prefix.</td></tr>
+<tr><td><code>air_core.plugin_registry</code></td><td>Discovers the single set of <code>net_*.py</code>, <code>gen_*.py</code> and <code>loss_*.py</code> plug-ins.</td></tr>
+<tr><td><code>air_core.tiff_io</code></td><td>Provides common numeric TIFF normalization and restoration behavior.</td></tr>
+<tr><td><code>air_core.normalization</code></td><td>Serializes the exact preprocessing policy stored in every new checkpoint.</td></tr>
+<tr><td><code>air_core.provenance</code></td><td>Creates architecture signatures, dataset-manifest hashes and human-readable checkpoint sidecars.</td></tr>
+<tr><td><code>air_core.selection</code></td><td>Implements transparent multi-metric Selection Profiles.</td></tr>
+<tr><td><code>air_core.run_manifest</code></td><td>Records reproducible inference-run configuration, model, hardware and final status.</td></tr>
+<tr><td><code>air_core.model_state</code></td><td>Provides common DataParallel state-dictionary compatibility helpers.</td></tr>
+<tr><td><code>air_core.gui</code></td><td>Supplies the common Clam theme, progress bar and plotting widgets used by both applications.</td></tr>
+</tbody></table></div>
+<h2>Formal TaskSpec</h2>
+<p>The three built-in tasks are <code>denoising</code>, <code>motion_artifact</code> and <code>ring_artifact</code>. Each specification fixes one input channel and two network outputs: a task-specific mask logit in channel 0 and the restored grayscale-image logit in channel 1. A checkpoint cannot silently be interpreted as another task.</p>
+<h2>Checkpoint compatibility</h2>
+<p>New checkpoints store both the network-file hash and an architecture signature derived from state-dictionary names, shapes and data types. An exact hash match is reported as <strong>exact</strong>. If source formatting or comments changed but the architecture is unchanged, AIR reports <strong>architecture-compatible</strong> or <strong>legacy-compatible</strong> and allows loading. Missing or structurally incompatible plug-ins remain blocked.</p>
+<div class="callout"><strong>Strict mode remains available.</strong> Set the network compatibility policy to <code>strict</code> when a byte-identical network plug-in is required.</div>
+<h2>Exact normalization transfer</h2>
+<p>AIR Trainer stores the exact model-input normalization used during training, including the mode, percentile limits and signed-8-bit reinterpretation rule. AIR Inference uses that training policy by default. The separate real-preview policy is retained in provenance for reference. Manual override is possible but is explicitly recorded in the CSV and run manifest.</p>
+<h2>Process isolation</h2>
+<p>Shared scientific definitions do not imply a shared CUDA context. Model scanning, auto-batch probing, training and production inference use separate processes. The GUI and external API caller remain CUDA-free.</p>
+
+    
+
+    <footer>
+      <strong>AIR Suite v1.2.0</strong>
+      <span>Autonomous Image Restoration</span>
+      <span>Tobias Arlt · Helmholtz-Zentrum Berlin</span>
+    </footer>
+  </main>
+</body>
+</html>

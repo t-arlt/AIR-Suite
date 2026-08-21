@@ -1,0 +1,11 @@
+# AIR Suite v1.2.0 reference environment (Python 3.9)
+numpy==1.24.3
+Pillow==11.3.0
+scipy==1.13.1
+matplotlib==3.9.0
+tifffile==2023.8.12
+psutil==7.0.0
+numba==0.60.0
+--extra-index-url https://download.pytorch.org/whl/cu118
+torch==2.7.1+cu118
+torchvision==0.22.1+cu118

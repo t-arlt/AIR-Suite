@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>Troubleshooting · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link " href="index.html">Suite overview</a>
+      <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link " href="operation.html">Trainer operation</a>
+      <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link " href="networks.html">Networks</a>
+      <a class="nav-link " href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link " href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link " href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link " href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link active" href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link " href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">AIR Trainer documentation</p>
+        <h1>Troubleshooting</h1>
+        <p class="lead">Practical diagnosis for environment conflicts, CUDA failures, data pairing, previews and synthetic-to-real transfer.</p>
+        <div class="badges"><span class="badge">OpenMP</span><span class="badge">CUDA</span><span class="badge">Data integrity</span></div>
+      </div>
+    </header>
+    
+<h2>Common issues</h2>
+<div class="table-wrap "><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Action</th></tr></thead><tbody><tr><td>OMP Error #15 / libiomp5md.dll already initialized</td><td>Mixed OpenMP/MKL runtimes from pip and Conda packages.</td><td>Use a clean environment with the pinned stack. Start through the supplied script. Avoid installing both Conda libtorch and pip torch in the same environment.</td></tr><tr><td>CUDA unspecified launch failure</td><td>An earlier asynchronous kernel failed; the later stack line may be misleading.</td><td>Let AIR Trainer terminate and retry the child process. For diagnosis, run a small hardware test with CUDA_LAUNCH_BLOCKING=1. Restart the Python process after a launch failure.</td></tr><tr><td>CUDA out of memory</td><td>Patch, batch or network width exceeds VRAM.</td><td>Enable auto-batch, reduce maximum batch, reduce patch size/base channels, select fewer CNNs or GPUs with more VRAM.</td></tr><tr><td>GPU remains visible in nvidia-smi after deselection</td><td>A child process still owns the CUDA context.</td><td>Use controlled stop or wait for the safe process boundary. Confirm no external Python process remains.</td></tr><tr><td>No complete training samples</td><td>Missing GT pair, wrong suffix or incorrect folder structure.</td><td>Check IMAGES/GT layout and matching relative paths. GT may use _GT or the same basename.</td></tr><tr><td>Shape mismatch</td><td>IMAGE, GT and MASK dimensions differ.</td><td>Regenerate or align the pair before training. The trainer does not rescale mismatched scientific images silently.</td></tr><tr><td>Preview looks low contrast</td><td>Percentile/dtype normalization does not match the TIFF semantics, or int8 bytes are mis-tagged.</td><td>Review real normalization percentiles and keep reinterpret_signed_8bit_as_uint8 enabled for incorrectly tagged 8-bit data.</td></tr><tr><td>GUI cannot start on server</td><td>No graphical display or Tk support.</td><td>Use --headless. Install Tk only when a GUI is required.</td></tr><tr><td>Training is slower with multiple GPUs</td><td>Batch is too small, primary-device overhead dominates, or GPUs are imbalanced.</td><td>Increase safe batch/patch workload, use similar GPUs, or compare against single-GPU throughput.</td></tr><tr><td>Validation improves but real data do not</td><td>Synthetic-to-real domain gap or unrepresentative validation data.</td><td>Calibrate generator ranges with real acquisitions, add existing paired data, use real previews and hold out an independent experimental test set.</td></tr></tbody></table></div>
+
+<h2>Minimal diagnostic sequence</h2>
+<ol class="compact"><li>Run <code>python run_trainer.py --list-plugins</code>.</li><li>Run a one-round CPU job with <code>generic_l1</code> and one U-Net.</li><li>Run <code>tests/cuda_hardware_test.py</code> with one GPU and batch 1.</li><li>Enable auto-batch and repeat with the intended patch size.</li><li>Add the production generator and loss only after the basic path works.</li><li>Add multiple GPUs last.</li></ol>
+
+<h2>Data-quality checks before training</h2>
+<ul class="compact"><li>IMAGE and GT represent the same spatial plane and object state.</li><li>Intensity polarity is consistent.</li><li>No unexpected RGB conversion has occurred.</li><li>Bit depth and TIFF sample format are understood.</li><li>Validation groups do not contain slices from the same generated series as training.</li><li>Masks match the intended task semantics.</li></ul>
+
+<div class="callout danger"><strong>Scientific caution.</strong> Restoration can remove true features or create plausible-looking structures. Validate with independent acquisitions, projection-domain evidence, repeated scans, phantom experiments or another modality before quantitative interpretation.</div>
+
+
+<h2>Inference-specific issues</h2>
+<h3>No model appears in the browser</h3><p>Select a folder containing AIR Trainer <code>.pt</code> checkpoints. Checkpoints must contain <code>network_name</code>, <code>task</code> and <code>model_state</code>. Scan warnings are shown in the log.</p>
+<h3>Network hash mismatch</h3><p>The current <code>net_*.py</code> differs from the file used during training. Restore the original plug-in or retrain. Disabling hash verification is possible but weakens reproducibility.</p>
+<h3>Preview works but batch processing fails</h3><p>Large recursive datasets may encounter a larger tile batch or a problematic TIFF. Enable auto-batch, retain process retries and inspect the CSV/log for the last completed file.</p>
+<h3>Output values look compressed</h3><p>Check <code>inference.normalization_source</code> and the Trainer real-preview normalization settings. Percentile normalization is robust for display-like restoration but may clip extreme outliers.</p>
+
+    <footer><strong>AIR Suite v1.2.0</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+  </main>
+</body>
+</html>

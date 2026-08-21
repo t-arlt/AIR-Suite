@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+  <title>How to operate AIR Trainer · AIR Suite v1.2.0</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <button class="menu-button" type="button" aria-label="Open navigation">☰</button>
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <img src="assets/suite_icon.png" alt="AIR Suite icon">
+      <span class="brand-text">
+        <strong>AIR Suite v1.2.0</strong>
+        <small>Autonomous Image Restoration</small>
+      </span>
+    </a>
+    <nav>
+      <span class="nav-section">AIR Suite</span>
+      <a class="nav-link " href="index.html">Suite overview</a>
+      <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
+      <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
+      <a class="nav-link active" href="operation.html">Trainer operation</a>
+      <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
+      <a class="nav-link " href="networks.html">Networks</a>
+      <a class="nav-link " href="generators.html">Generators</a>
+      <a class="nav-link " href="losses.html">Loss functions</a>
+      <a class="nav-link " href="parameters.html">Trainer parameters</a>
+      <span class="nav-section">AIR Inference</span>
+      <a class="nav-link " href="inference_overview.html">Inference overview</a>
+      <a class="nav-link " href="model_selection.html">Model selection &amp; ranking</a>
+      <a class="nav-link " href="inference_operation.html">GUI &amp; batch processing</a>
+      <a class="nav-link " href="inference_api.html">CLI &amp; Python API</a>
+      <a class="nav-link " href="inference_outputs.html">Inference outputs &amp; CSV</a>
+      <a class="nav-link " href="inference_parameters.html">Inference parameters</a>
+      <span class="nav-section">Shared reference</span>
+      <a class="nav-link " href="cuda_headless.html">CUDA, multi-GPU &amp; headless</a>
+      <a class="nav-link " href="shared_core.html">Shared core &amp; compatibility</a>
+      <a class="nav-link " href="extending.html">Add your own plug-ins</a>
+      <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
+      <a class="nav-link " href="changelog.html">Changelog</a>
+    </nav>
+    <div class="side-note">
+      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
+      Windows · Linux · SSH<br>
+      CPU · CUDA · multi-GPU
+    </div>
+  </aside>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">AIR Trainer documentation</p>
+        <h1>How to operate AIR Trainer</h1>
+        <p class="lead">A task-oriented GUI workflow from data selection through controlled stopping and resumption.</p>
+        <div class="badges"><span class="badge">GUI workflow</span><span class="badge">Three data modes</span><span class="badge">Safe resume</span></div>
+      </div>
+    </header>
+    
+<h2>1. Prepare the folders</h2>
+<p>AIR Trainer separates the output root, optional existing training data and optional real data used for previews. Existing data are never overwritten by the trainer.</p>
+<div class="grid three">
+  <article class="card"><h3>Work / output root</h3><p>Checkpoints, generated datasets, logs, previews and cache files are written below a task-specific subfolder.</p></article>
+  <article class="card"><h3>Training-data folder</h3><p>Required for <em>Use existing training data</em> and <em>Existing + generated</em>. It must contain paired <code>IMAGES</code> and <code>GT</code> folders.</p></article>
+  <article class="card"><h3>Real-data preview folder</h3><p>Optional. TIFF files in this folder are processed without ground truth and used for indexed previews during training.</p></article>
+</div>
+
+<h2>2. Select the restoration task</h2>
+<table><thead><tr><th>Task</th><th>Typical input</th><th>Target</th><th>Recommended starting generator and loss</th></tr></thead><tbody>
+<tr><td>Denoising</td><td>Noisy reconstruction</td><td>Clean image</td><td><code>noise_denoising_microstructures</code> + <code>denoising_detail_preserving</code></td></tr>
+<tr><td>Motion-artifact correction</td><td>Projection-inconsistent reconstruction</td><td>Reference phase / clean phantom image</td><td><code>motion_artifact_ct</code> + <code>motion_composite</code></td></tr>
+<tr><td>Ring-artifact correction</td><td>Image with full or partial rings</td><td>Clean image</td><td><code>ring_artifact_ct</code> + <code>ring_composite</code></td></tr>
+</tbody></table>
+
+<h2>3. Choose a data mode</h2>
+<div class="grid three">
+  <article class="card"><h3>Existing</h3><p>Train only from the selected dataset. The generator is inactive. This is the safest mode for curated experimental pairs.</p></article>
+  <article class="card"><h3>Existing + generated</h3><p>Merge the existing dataset with new synthetic samples. Source prefixes prevent filename collisions. New generated samples join the next training round.</p></article>
+  <article class="card"><h3>Generate</h3><p>Create a new task-specific dataset below the work root and train from it. The producer runs asynchronously while CNNs train.</p></article>
+</div>
+
+<h2>4. Select generator, CNNs, loss and GPUs</h2>
+<ol class="compact">
+  <li><strong>Generator:</strong> available only for a generation mode and filtered by task.</li>
+  <li><strong>CNN selection:</strong> select one or more networks. Each network is trained and ranked independently.</li>
+  <li><strong>Loss:</strong> exactly one compatible loss function is active for the run.</li>
+  <li><strong>GPU selection:</strong> select one or more physical GPUs. No selection means CPU mode.</li>
+</ol>
+<p>See the comparison pages for <a href="networks.html">networks</a>, <a href="generators.html">generators</a> and <a href="losses.html">losses</a>.</p>
+
+<h2>5. Review Settings</h2>
+<p>The Settings dialog is divided into application, hardware, training, autonomous strategy, loss, metrics, preview, generator, interface and color groups. Every field displays its default value. Color fields update the GUI immediately; computational parameters apply to the next child process or training round.</p>
+<div class="callout"><strong>Baseline first.</strong> Start with the shipped defaults and one CNN. Confirm that data pairs, normalization and previews are correct before enabling large populations, high generator difficulty or large patches.</div>
+
+<h2>6. Start, monitor and stop</h2>
+<ul class="compact">
+  <li><strong>Start training</strong> launches a controller process and task-specific workers.</li>
+  <li>The status cards report round, phase, elapsed runtime, dataset size, active CNN/epoch and best CNN/epoch.</li>
+  <li>Validation loss and adaptive hyperparameters are plotted over natural-number epochs.</li>
+  <li>GPU and VRAM plots show one curve for each selected physical GPU; CPU and RAM are shown separately.</li>
+  <li><strong>Controlled stop</strong> requests a safe stop, saves available state and terminates child processes.</li>
+</ul>
+
+<h2>Interactive elements</h2>
+<table><thead><tr><th>Element</th><th>Action</th></tr></thead><tbody>
+<tr><td>Dataset status card</td><td>Open the active dataset folder in the operating-system file manager.</td></tr>
+<tr><td>Preview image</td><td>Open the indexed PNG in the default image viewer.</td></tr>
+<tr><td>Validation-loss graph</td><td>Open a read-only copy of the training overview CSV.</td></tr>
+<tr><td>Help</td><td>Open this HTML documentation in the default browser.</td></tr>
+</tbody></table>
+
+<h2>Resume behavior</h2>
+<p>Checkpoints and controller state are loaded from the task output directory. Compatible CNN weights, optimizer state, scheduler state, epoch history and adaptive state are resumed. A changed CNN architecture, base-channel width or incompatible task may require a new output directory.</p>
+
+    <footer><strong>AIR Suite v1.2.0</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+  </main>
+</body>
+</html>
