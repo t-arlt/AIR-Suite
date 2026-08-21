@@ -45,11 +45,6 @@
       <a class="nav-link active" href="troubleshooting.html">Troubleshooting</a>
       <a class="nav-link " href="changelog.html">Changelog</a>
     </nav>
-    <div class="side-note">
-      AIR Trainer v1.2.0 · AIR Inference v1.2.0<br>
-      Windows · Linux · SSH<br>
-      CPU · CUDA · multi-GPU
-    </div>
   </aside>
   <main class="content">
     <header class="page-header">
@@ -57,8 +52,6 @@
         <p class="eyebrow">AIR Trainer documentation</p>
         <h1>Troubleshooting</h1>
         <p class="lead">Practical diagnosis for environment conflicts, CUDA failures, data pairing, previews and synthetic-to-real transfer.</p>
-        <div class="badges"><span class="badge">OpenMP</span><span class="badge">CUDA</span><span class="badge">Data integrity</span></div>
-      </div>
     </header>
     
 <h2>Common issues</h2>
@@ -79,7 +72,7 @@
 <h3>Preview works but batch processing fails</h3><p>Large recursive datasets may encounter a larger tile batch or a problematic TIFF. Enable auto-batch, retain process retries and inspect the CSV/log for the last completed file.</p>
 <h3>Output values look compressed</h3><p>Check <code>inference.normalization_source</code> and the Trainer real-preview normalization settings. Percentile normalization is robust for display-like restoration but may clip extreme outliers.</p>
 
-    <footer><strong>AIR Suite v1.2.0</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+    <footer><strong>AIR Suite</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
   </main>
 </body>
 </html>

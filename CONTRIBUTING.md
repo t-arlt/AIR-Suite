@@ -1,6 +1,6 @@
 # Contributing to AIR Suite
 
-AIR Suite v1.2.0 contains AIR Trainer, AIR Inference Studio & Batch Processor,
+AIR Suite contains AIR Trainer, AIR Inference Studio & Batch Processor,
 and the shared AIR Core library. Contributions that improve scientific
 quality, reproducibility, stability, documentation or usability are welcome.
 
@@ -91,19 +91,6 @@ Add a named `SelectionProfile` in `air_core.selection` with explicit metric
 weights and directions. Explain the intended scientific use. Add ranking tests
 that include missing metrics so legacy checkpoints cannot win solely because
 of incomplete records.
-
-## Pull requests
-
-Include:
-
-- concise description and scientific/technical motivation;
-- affected tasks, plug-ins and applications;
-- CPU test results;
-- CUDA and multi-GPU results when relevant;
-- benchmark conditions for performance claims;
-- screenshots for GUI changes;
-- documentation updates;
-- compatibility, provenance and migration notes.
 
 ## Testing
 
