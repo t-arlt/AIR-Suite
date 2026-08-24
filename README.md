@@ -15,10 +15,7 @@ restoration of grayscale TIFF tomography data:
   checkpoints, previews one selected model, and applies it recursively to
   complete TIFF folder trees.
 
-The shared core prevents the Trainer and Inference applications from silently
-using different network definitions, task semantics or preprocessing rules.
-New checkpoints store the exact model-input normalization used during training and a human-readable
-sidecar manifest.
+![image](suite_icon.png)
 
 ## AIR Suite launcher
 
