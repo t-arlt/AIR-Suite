@@ -121,6 +121,9 @@ def main() -> None:
             "last_validation": 1.2,
             "hyperparameters": initial,
         }
+        configuration["adaptive"]["network_tournament"][
+            "mode"
+        ] = "top_k"
         selected_networks = select_networks_for_round(
             networks,
             state,

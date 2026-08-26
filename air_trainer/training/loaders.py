@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, Sequence, Tuple
+from typing import Any, Dict, Optional, Sequence, Tuple
 
 import numpy as np
 from torch import as_tensor, double
@@ -18,22 +18,22 @@ from air_trainer.training.dataset import (
 
 
 def data_loader_workers(configuration: Dict[str, Any]) -> int:
-    """Use conservative Windows defaults for spawned worker processes."""
+    """Return the configured platform-specific DataLoader worker count."""
     hardware = configuration["hardware"]
     if os.name == "nt":
-        return max(0, int(hardware.get("num_workers_windows", 0)))
-    return max(0, int(hardware.get("num_workers", 0)))
+        return max(0, int(hardware.get("num_workers_windows", 4)))
+    return max(0, int(hardware.get("num_workers", 8)))
 
 
-def _replay_sampler(
+def _sample_weights(
     records: Sequence[SampleRecord],
     configuration: Dict[str, Any],
     manifest: Dict[str, Any],
     current_round: int,
-) -> WeightedRandomSampler | None:
+) -> Sequence[float]:
     settings = configuration.get("adaptive", {}).get("replay", {})
-    if not bool(settings.get("enabled", False)) or not records:
-        return None
+    if not bool(settings.get("enabled", False)):
+        return [1.0 for _record in records]
     scores = []
     for record in records:
         entry = manifest.get(record.identifier, {})
@@ -77,8 +77,31 @@ def _replay_sampler(
         ):
             weight *= float(settings.get("recent_weight", 2.0))
         weights.append(max(1e-6, weight))
-    configured_samples = int(settings.get("samples_per_epoch", 0))
-    sample_count = configured_samples if configured_samples > 0 else len(records)
+    return weights
+
+
+def _training_sampler(
+    records: Sequence[SampleRecord],
+    configuration: Dict[str, Any],
+    manifest: Dict[str, Any],
+    current_round: int,
+    samples_per_epoch: int,
+) -> Optional[WeightedRandomSampler]:
+    """Return a sampler with an exact, fair sample budget when requested."""
+    settings = configuration.get("adaptive", {}).get("replay", {})
+    configured = max(0, int(settings.get("samples_per_epoch", 0)))
+    sample_count = max(0, int(samples_per_epoch)) or configured
+    replay_enabled = bool(settings.get("enabled", False))
+    if sample_count <= 0 and not replay_enabled:
+        return None
+    if sample_count <= 0:
+        sample_count = len(records)
+    weights = _sample_weights(
+        records,
+        configuration,
+        manifest,
+        current_round,
+    )
     return WeightedRandomSampler(
         as_tensor(weights, dtype=double),
         num_samples=max(1, sample_count),
@@ -92,10 +115,11 @@ def build_data_loaders(
     batch_size: int,
     use_cuda: bool,
     required_multiple: int,
-    difficulty_manifest: Dict[str, Any] | None = None,
+    difficulty_manifest: Optional[Dict[str, Any]] = None,
     current_round: int = 0,
+    samples_per_epoch: int = 0,
 ) -> Tuple[DataLoader, DataLoader]:
-    """Build deterministic validation and optional hard-replay training."""
+    """Build loaders with deterministic validation and equal sample budgets."""
     training_records, validation_records = split_records(
         records,
         float(configuration["training"]["validation_fraction"]),
@@ -117,21 +141,26 @@ def build_data_loaders(
         required_multiple=required_multiple,
     )
     workers = data_loader_workers(configuration)
+    hardware = configuration["hardware"]
     common: Dict[str, Any] = {
         "num_workers": workers,
-        "pin_memory": bool(
-            use_cuda and configuration["hardware"]["pin_memory"]
-        ),
+        "pin_memory": bool(use_cuda and hardware["pin_memory"]),
         "collate_fn": collate_samples,
     }
     if workers > 0:
-        common["persistent_workers"] = False
-        common["prefetch_factor"] = 2
-    sampler = _replay_sampler(
+        common["persistent_workers"] = bool(
+            hardware.get("persistent_workers", True)
+        )
+        common["prefetch_factor"] = max(
+            1,
+            int(hardware.get("prefetch_factor", 4)),
+        )
+    sampler = _training_sampler(
         training_records,
         configuration,
         difficulty_manifest or {},
         current_round,
+        samples_per_epoch,
     )
     training_loader = DataLoader(
         training_dataset,

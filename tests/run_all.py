@@ -18,6 +18,7 @@ COMPACT_TESTS: Sequence[str] = (
     "batch_probe_isolation_test.py",
     "adaptive_strategy_test.py",
     "shared_core_test.py",
+    "training_performance_v130_test.py",
     "smoke_test.py",
     "documentation_test.py",
     "english_interface_test.py",
@@ -29,6 +30,7 @@ COMPACT_TESTS: Sequence[str] = (
     "inference_gui_workflow_test.py",
 )
 FULL_TESTS: Sequence[str] = (
+    "multi_loss_training_test.py",
     "v06_feature_test.py",
     "cpu_integration_suite.py",
 )

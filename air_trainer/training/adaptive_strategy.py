@@ -17,6 +17,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from air_core.training_budget import split_candidate_id
 from air_trainer.config.manager import save_json_atomic
 from air_trainer.constants import TASK_DENOISING, TASK_RING
 from air_trainer.core.dataset_index import sample_group, scan_training_records
@@ -178,13 +179,19 @@ def select_networks_for_round(
     unranked: List[Any] = []
     for network in candidates:
         network_name = str(getattr(network, "name", ""))
-        record = network_states.get(network_name, {})
-        try:
-            validation = float(record.get("last_validation", np.nan))
-        except (TypeError, ValueError):
-            validation = float("nan")
-        if np.isfinite(validation):
-            ranked.append((validation, network_name, network))
+        validations = []
+        for state_name, record in network_states.items():
+            state_network, _loss_name = split_candidate_id(state_name)
+            if state_network != network_name or not isinstance(record, dict):
+                continue
+            try:
+                validation = float(record.get("last_validation", np.nan))
+            except (TypeError, ValueError):
+                continue
+            if np.isfinite(validation):
+                validations.append(validation)
+        if validations:
+            ranked.append((float(np.median(validations)), network_name, network))
         else:
             unranked.append(network)
     if unranked:
@@ -416,20 +423,9 @@ def select_batch_per_gpu(
     probed_batch: int,
     configuration: Dict[str, Any],
 ) -> int:
-    """Apply the prior epoch's real-VRAM recommendation safely."""
-    settings = configuration["adaptive"]["dynamic_batch"]
-    if not bool(settings.get("enabled", True)):
-        return max(1, int(probed_batch))
-    network_state = state.setdefault("network_states", {}).setdefault(
-        network_name,
-        {},
-    )
-    recommended = network_state.get("recommended_batch_per_gpu")
-    if not isinstance(recommended, (int, float)):
-        return max(1, int(probed_batch))
-    minimum = max(1, int(settings.get("minimum_per_gpu", 1)))
-    maximum = max(minimum, int(settings.get("maximum_per_gpu", 128)))
-    return int(np.clip(min(int(recommended), probed_batch), minimum, maximum))
+    """Compatibility wrapper; batch control now lives in ``air_core``."""
+    del state, network_name, configuration
+    return max(1, int(probed_batch))
 
 
 def _aggregate_validation(
@@ -482,41 +478,6 @@ def _adaptive_rule_update(
         name: _clamp_hyperparameter(name, value, configuration)
         for name, value in updated.items()
     }
-
-
-def _update_batch_recommendation(
-    network_state: Dict[str, Any],
-    result: Dict[str, Any],
-    configuration: Dict[str, Any],
-) -> None:
-    settings = configuration["adaptive"]["dynamic_batch"]
-    if not bool(settings.get("enabled", True)):
-        return
-    try:
-        current = max(1, int(result.get("batch_per_gpu", 1)))
-        peak = float(result.get("peak_vram_percent", np.nan))
-    except (TypeError, ValueError):
-        return
-    if not np.isfinite(peak):
-        return
-    low = float(settings.get("target_vram_low_percent", 62.0))
-    high = float(settings.get("target_vram_high_percent", 90.0))
-    if peak < low:
-        candidate = int(
-            math.ceil(current * float(settings.get("increase_factor", 1.25)))
-        )
-    elif peak > high:
-        candidate = int(
-            math.floor(current * float(settings.get("decrease_factor", 0.75)))
-        )
-    else:
-        candidate = current
-    minimum = max(1, int(settings.get("minimum_per_gpu", 1)))
-    maximum = max(minimum, int(settings.get("maximum_per_gpu", 128)))
-    network_state["recommended_batch_per_gpu"] = int(
-        np.clip(candidate, minimum, maximum)
-    )
-    network_state["peak_vram_percent"] = peak
 
 
 def _evaluate_existing_trial(
@@ -665,11 +626,20 @@ def update_after_round(
             previous_best = network_state.get("best_validation")
             if previous_best is None or validation < float(previous_best):
                 network_state["best_validation"] = validation
-        _update_batch_recommendation(
-            network_state,
-            result,
-            configuration,
+        batch_control_state = result.get("batch_control_state")
+        if isinstance(batch_control_state, dict):
+            network_state["batch_control_state"] = copy.deepcopy(
+                batch_control_state
+            )
+        network_state["samples_seen_total"] = int(
+            result.get("samples_seen_total", 0) or 0
         )
+        network_state["optimizer_steps_total"] = int(
+            result.get("optimizer_steps_total", 0) or 0
+        )
+        performance = result.get("performance")
+        if isinstance(performance, dict):
+            network_state["last_performance"] = copy.deepcopy(performance)
         if mode == "adaptive":
             network_state["hyperparameters"] = _adaptive_rule_update(
                 network_state["hyperparameters"],
@@ -741,11 +711,27 @@ def update_after_round(
         "base_channels": int(plan["base_channels"]),
         "epochs": int(plan["epochs"]),
         "new_series": int(plan["new_series"]),
+        "samples_per_epoch": int(plan.get("samples_per_epoch", 0)),
+        "samples_per_candidate": int(
+            plan.get("samples_per_candidate", 0)
+        ),
         "networks": {
             name: {
                 "validation_loss": result.get("validation_loss"),
+                "network": result.get("network"),
+                "loss": result.get("loss"),
                 "batch_per_gpu": result.get("batch_per_gpu"),
                 "peak_vram_percent": result.get("peak_vram_percent"),
+                "samples_seen_total": result.get("samples_seen_total"),
+                "optimizer_steps_total": result.get(
+                    "optimizer_steps_total"
+                ),
+                "samples_per_candidate_target": result.get(
+                    "samples_per_candidate_target"
+                ),
+                "performance": copy.deepcopy(
+                    result.get("performance", {})
+                ),
                 "hyperparameters": copy.deepcopy(
                     network_states[name].get("hyperparameters", {})
                 ),

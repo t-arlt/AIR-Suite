@@ -108,10 +108,12 @@ def build_argument_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--loss",
+        "--losses",
+        dest="losses",
         default="",
         help=(
-            "Loss-function plug-in name; the configured task default is "
-            "used when omitted."
+            "Comma-separated loss plug-in names, or 'all'. The configured "
+            "task default is used when omitted."
         ),
     )
     parser.add_argument(
@@ -207,6 +209,58 @@ def _select_single_plugin(
         f"{kind.title()} plug-in '{selection}' was not found. "
         f"Available: {available}"
     )
+
+
+
+
+def _select_losses(
+    records: Sequence[PluginRecord],
+    task: str,
+    requested: str,
+    configured_default: str,
+) -> List[PluginRecord]:
+    """Select one or more task-compatible loss plug-ins."""
+    compatible = [record for record in records if record.supports(task)]
+    if not compatible:
+        raise RuntimeError(f"No loss plug-in supports task '{task}'.")
+    normalized = requested.strip()
+    if not normalized:
+        normalized = configured_default.strip()
+    if not normalized:
+        return [compatible[0]]
+    if normalized.lower() == "all":
+        return compatible
+    names = {
+        value.strip()
+        for value in normalized.split(",")
+        if value.strip()
+    }
+    selected = [
+        record
+        for record in compatible
+        if record.name in names
+        or record.display_name in names
+        or record.path in names
+    ]
+    matched = {record.name for record in selected}
+    missing = sorted(
+        value
+        for value in names
+        if value not in matched
+        and not any(
+            value in {record.display_name, record.path}
+            for record in selected
+        )
+    )
+    if missing:
+        available = ", ".join(record.name for record in compatible)
+        raise RuntimeError(
+            f"Loss plug-in(s) not found: {', '.join(missing)}. "
+            f"Available: {available}"
+        )
+    if not selected:
+        raise RuntimeError("At least one loss function must be selected.")
+    return selected
 
 
 def _select_networks(
@@ -402,11 +456,10 @@ def run_headless(arguments: argparse.Namespace) -> int:
         .get("default_by_task", {})
         .get(arguments.task, "")
     )
-    selected_loss = _select_single_plugin(
+    selected_losses = _select_losses(
         losses,
         arguments.task,
-        arguments.loss,
-        "loss",
+        arguments.losses,
         configured_default=default_loss,
     )
     selected_networks = _select_networks(
@@ -442,7 +495,7 @@ def run_headless(arguments: argparse.Namespace) -> int:
         if arguments.real_data_root
         else "",
         "generator": generator.to_dict() if generator else None,
-        "loss": selected_loss.to_dict(),
+        "losses": [record.to_dict() for record in selected_losses],
         "networks": [record.to_dict() for record in selected_networks],
         "configuration": configuration,
     }
@@ -450,7 +503,8 @@ def run_headless(arguments: argparse.Namespace) -> int:
     print(
         f"{APP_NAME} v{APP_VERSION} · {APP_CREDIT}\n"
         f"task={arguments.task}, data_mode={arguments.data_mode}, "
-        f"loss={selected_loss.name}, GPUs={gpu_ids or 'CPU'}",
+        f"losses={','.join(item.name for item in selected_losses)}, "
+        f"GPUs={gpu_ids or 'CPU'}",
         flush=True,
     )
     context = mp.get_context("spawn")

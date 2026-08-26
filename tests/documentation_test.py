@@ -1,4 +1,4 @@
-"""Validate AIR Suite v1.2.0 HTML help and local links."""
+"""Validate AIR Suite v1.3.1 HTML help and local links."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def main() -> None:
                 errors.append((path.name, link))
     if errors:
         raise RuntimeError(f"Broken documentation links: {errors}")
-    print("AIR Suite v1.2.0 documentation validation passed.")
+    print("AIR Suite v1.3.1 documentation validation passed.")
 
 if __name__ == "__main__":
     main()

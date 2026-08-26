@@ -1,8 +1,43 @@
+# AIR Suite v1.3.1
+
+- Fixed Python 3.9 startup syntax error in the trainer controller caused by a multiline expression inside an f-string in the CUDA retry log path.
+- No training, model, loss, generator, AIR Core, or inference behavior was otherwise changed.
+
 # Changelog
 
 All notable AIR changes are documented here. The project uses semantic
 versioning from AIR Suite v1.0.0 onward. Earlier AIR Trainer development stages
 are retained for traceability.
+
+## [1.3.0] - 2026-08-26
+
+### Added
+
+- Fair cumulative processed-sample budgets for every selected CNN/loss
+  candidate.
+- Simultaneous multi-selection of CNN and loss plug-ins for controlled
+  architecture/objective benchmarking.
+- Shared `air_core` training-budget, conservative batch-control and
+  performance-telemetry modules.
+- Detailed per-epoch timing, utilization and queue-depth records in JSONL and
+  `training_overview.csv`.
+- Configurable multi-process CPU generator pool through
+  `generator.num_workers_gen`.
+- GUI parameter tabs for network training, hardware and autonomous strategy
+  histories.
+
+### Changed
+
+- Default DataLoader workers are 8 on Linux and 4 on Windows, with persistent
+  workers and prefetching enabled.
+- Batch size is no longer mutated by the scientific hyperparameter search. It
+  changes only after repeated out-of-band VRAM measurements or after a
+  hardware/architecture calibration change.
+- Confirmed low/high VRAM conditions adjust batch size conservatively by 10%
+  per epoch until the configured target band is reached.
+- CNN comparison is based on equal cumulative samples seen rather than raw
+  epoch counts alone.
+- `DataParallel` behavior remains unchanged.
 
 ## [1.2.0] - 2026-08-19
 

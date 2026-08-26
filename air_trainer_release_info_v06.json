@@ -1,0 +1,38 @@
+{
+  "application": "Autonomous Image Restoration Trainer",
+  "version": "06",
+  "credit": "by Dr.T & ChatGPT",
+  "source_base": "Final release version 05",
+  "release_created_utc": "2026-07-17T11:25:13Z",
+  "major_changes": [
+    "Independent ring_artifact training task",
+    "Realistic concentric and partial-ring generator with GT-only masks",
+    "Optional adaptive ring count, intensity, width, center shift and white noise",
+    "uint8, uint16 and float32 ring data with variable sizes and optional 2500 x 2500 output",
+    "Ring-specific L1, SSIM and radial-gradient loss",
+    "Standard L1, MSE, Charbonnier and L1+SSIM loss plug-ins",
+    "Wider GUI loss selector",
+    "Stable Validation loss and hyperparameter graph minimum heights",
+    "Dedicated ring-generator settings and expanded English HTML help"
+  ],
+  "portable_tests": {
+    "python_compile": "passed",
+    "pep8_oriented_whitespace_and_line_length": "passed",
+    "generator_plugin_contracts": "4 passed",
+    "network_plugin_contracts_and_forward_passes": "5 passed",
+    "loss_plugin_contracts_and_backward_passes": "10 passed",
+    "ring_artifact_feature_test": "passed",
+    "motion_vibration_feature_test": "passed",
+    "cpu_data_mode_integration": "passed for existing, generate and existing_generate",
+    "headless_ring_artifact_cli": "passed",
+    "gui_xvfb_and_settings": "passed",
+    "html_documentation_and_internal_links": "passed",
+    "english_interface_scan": "passed",
+    "zip_crc_and_extracted_release": "passed"
+  },
+  "nvidia_hardware_test": {
+    "status": "not_executed_in_release_environment",
+    "reason": "No NVIDIA GPU is available in this environment.",
+    "test_script": "tests/cuda_hardware_test.py"
+  }
+}

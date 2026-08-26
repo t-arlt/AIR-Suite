@@ -1,6 +1,6 @@
 # Contributing to AIR Suite
 
-AIR Suite contains AIR Trainer, AIR Inference Studio & Batch Processor,
+AIR Suite v1.3.1 contains AIR Trainer, AIR Inference Studio & Batch Processor,
 and the shared AIR Core library. Contributions that improve scientific
 quality, reproducibility, stability, documentation or usability are welcome.
 
@@ -29,9 +29,14 @@ Trainer and Inference must use the same:
 - TIFF loading and restoration functions;
 - normalization policy serialized in checkpoints;
 - checkpoint provenance schema;
-- model architecture signature rules.
+- model architecture signature rules;
+- fair processed-sample budgets and candidate identities;
+- conservative VRAM-driven batch control;
+- shared performance telemetry field names.
 
-Changes to shared modules require tests for both applications.
+Changes to shared modules require tests for both applications. Batch size must
+remain a hardware-control parameter and must not be added to the scientific
+hyperparameter mutation ranges.
 
 ## How to add a network
 
@@ -91,6 +96,19 @@ Add a named `SelectionProfile` in `air_core.selection` with explicit metric
 weights and directions. Explain the intended scientific use. Add ranking tests
 that include missing metrics so legacy checkpoints cannot win solely because
 of incomplete records.
+
+## Pull requests
+
+Include:
+
+- concise description and scientific/technical motivation;
+- affected tasks, plug-ins and applications;
+- CPU test results;
+- CUDA and multi-GPU results when relevant;
+- benchmark conditions for performance claims;
+- screenshots for GUI changes;
+- documentation updates;
+- compatibility, provenance and migration notes.
 
 ## Testing
 

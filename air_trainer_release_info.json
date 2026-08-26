@@ -1,0 +1,55 @@
+{
+  "application": "AIR Trainer",
+  "application_version": "1.3.0",
+  "legacy_stage": "06",
+  "suite": "AIR Suite v1.3.1",
+  "author": "Tobias Arlt",
+  "organization": "Helmholtz-Zentrum Berlin",
+  "release_date": "2026-08-26",
+  "shared_core_changes": [
+    "formal TaskSpec contracts",
+    "shared plug-in discovery and TIFF I/O",
+    "shared model-state and GUI helpers",
+    "exact model-input training normalization in checkpoints",
+    "common checkpoint provenance schema and sidecar manifests",
+    "dataset-manifest and architecture signatures"
+  ],
+  "training_capabilities": [
+    "denoising, motion-artifact and ring-artifact tasks",
+    "existing, generated and combined training-data modes",
+    "generator, network and loss plug-ins",
+    "adaptive training strategy and CNN tournament",
+    "CPU, CUDA and multi-GPU DataParallel training",
+    "isolated CUDA workers and disposable auto-batch probes"
+  ],
+  "validation": {
+    "plugin_contracts": "passed",
+    "cpu_data_modes": "passed",
+    "checkpoint_sidecar_manifest": "passed",
+    "training_normalization_provenance": "passed",
+    "inference_compatibility_scan": "passed",
+    "gui_smoke_test": "passed under Xvfb",
+    "python_compile": "passed for all Python files",
+    "python_3_9_syntax_parse": "passed for all Python files",
+    "pep8_oriented_line_length_and_whitespace": "passed",
+    "training_performance_and_fairness": "passed",
+    "multi_loss_fair_training": "passed",
+    "multi_process_generator_cpu_integration": "passed",
+    "detailed_training_csv_fields": "passed",
+    "trainer_gui_multi_network_multi_loss_tabs": "passed under Xvfb",
+    "trainer_cpu_integration": "passed for existing, generated and combined data modes",
+    "inference_cpu_integration": "passed for uint8, uint16, float32 and TIFF stacks",
+    "documentation_and_internal_links": "passed"
+  },
+  "nvidia_hardware_test": {
+    "status": "not_executed_in_release_environment",
+    "test_script": "tests/cuda_hardware_test.py"
+  },
+  "performance_and_fairness": [
+    "equal cumulative processed-sample budgets",
+    "multi-CNN and multi-loss candidate benchmarking",
+    "conservative VRAM batch controller with hysteresis",
+    "multi-process CPU generator pool",
+    "detailed per-epoch pipeline telemetry"
+  ]
+}

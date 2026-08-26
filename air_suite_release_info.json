@@ -1,0 +1,115 @@
+{
+  "suite": "AIR Suite",
+  "suite_version": "1.3.0",
+  "subtitle": "Autonomous Image Restoration",
+  "author": "Tobias Arlt",
+  "organization": "Helmholtz-Zentrum Berlin",
+  "release_date": "2026-08-26",
+  "components": {
+    "trainer": {
+      "name": "AIR Trainer",
+      "version": "1.3.0",
+      "legacy_stage": "06",
+      "entry_point": "run_trainer.py"
+    },
+    "inference": {
+      "name": "AIR Inference Studio & Batch Processor",
+      "version": "1.3.0",
+      "entry_point": "run_inference.py"
+    },
+    "core": {
+      "name": "AIR Core",
+      "version": "1.3.0",
+      "package": "air_core"
+    }
+  },
+  "shared_contracts": [
+    "formal TaskSpec definitions",
+    "single generator, loss and network plug-in registry",
+    "shared TIFF I/O and exact training-normalization policy",
+    "shared model-state and GUI primitives",
+    "checkpoint provenance and sidecar manifests",
+    "transparent multi-metric Selection Profiles",
+    "reproducible inference run manifests",
+    "fair cumulative processed-sample budgets",
+    "conservative VRAM-driven batch control",
+    "shared epoch-performance telemetry"
+  ],
+  "inference_features": [
+    "task-grouped model browser with detailed comparison",
+    "Selection Profiles for general, microstructure, conservative and task-specific ranking",
+    "architecture-signature compatibility checks for legacy checkpoints",
+    "automatic first-image preview with cursor-centered mouse-wheel zoom",
+    "recursive TIFF processing with preserved relative paths",
+    "extended per-image CSV provenance and run_manifest.json",
+    "formal InferenceConfig, ModelSelectionConfig and InferenceEngine API",
+    "one execution engine shared by GUI, CLI and Python API",
+    "complete JSON run configuration for headless execution",
+    "physical GPU selection through CUDA_VISIBLE_DEVICES",
+    "disposable auto-batch and inference worker processes",
+    "process-level OOM and CUDA-error retries",
+    "DataParallel for multiple selected GPUs"
+  ],
+  "fixed": [
+    "initial GUI device status now reflects selected physical GPUs",
+    "model and image counts appear beside the Browse controls",
+    "legacy source-hash changes no longer block architecture-compatible previews",
+    "inference now reuses the exact model-input normalization used during training"
+  ],
+  "validation": {
+    "python_compile": "passed for all Python files",
+    "pep8_oriented_line_length_and_whitespace": "passed",
+    "shared_core_contract": "passed",
+    "plugin_contracts": "4 generators, 5 networks and 10 losses passed",
+    "trainer_cpu_integration": "passed for existing, generated and combined data modes",
+    "trainer_to_inference_checkpoint_contract": "passed",
+    "inference_cpu_integration": "passed for uint8, uint16, float32 and TIFF stacks",
+    "legacy_hash_compatibility_preview": "passed",
+    "exact_training_normalization_transfer": "passed",
+    "run_manifest_and_extended_csv": "passed",
+    "gui_smoke_and_automatic_preview": "passed under Xvfb",
+    "documentation_and_internal_links": "passed",
+    "launcher_environment_test": "passed",
+    "launcher_gui_smoke_test": "passed under Xvfb",
+    "python_3_9_syntax_parse": "passed for all Python files",
+    "training_performance_and_fairness": "passed",
+    "multi_loss_fair_training": "passed",
+    "multi_process_generator_cpu_integration": "passed",
+    "detailed_training_csv_fields": "passed",
+    "trainer_gui_multi_network_multi_loss_tabs": "passed under Xvfb"
+  },
+  "nvidia_hardware_test": {
+    "status": "not_executed_in_release_environment",
+    "reason": "No NVIDIA GPU was available in the build environment.",
+    "trainer_test": "tests/cuda_hardware_test.py",
+    "inference_test": "tests/inference_cuda_hardware_test.py"
+  },
+  "deliberately_excluded": [
+    "multi-model ensemble inference",
+    "video creation",
+    "dry-run time estimation"
+  ],
+  "launcher_features": [
+    "Preferences, Help and manual Refresh controls",
+    "green/yellow/red reference-version status for Python and pinned packages",
+    "NVIDIA CUDA-driver compatibility status through nvidia-smi without a GUI CUDA context",
+    "CPU physical/logical core counts and total/available/free host memory",
+    "GPU names, total/free VRAM and driver versions",
+    "user-profile launcher preferences with configurable refresh interval"
+  ],
+  "documentation_updates": [
+    "dedicated Suite launcher and diagnostics help page",
+    "complete AIR Trainer headless CLI option table",
+    "complete AIR Inference headless CLI option table",
+    "cross-links between requirements, launcher diagnostics, CLI/API and CUDA hardware tests"
+  ],
+  "trainer_v1_3_features": [
+    "multi-select CNN and loss benchmarking",
+    "equal cumulative samples seen per CNN/loss candidate",
+    "8 Linux and 4 Windows DataLoader workers by default",
+    "configurable multi-process CPU generator pool",
+    "conservative repeated-measurement VRAM batch adjustment",
+    "detailed timing, utilization and queue-depth logging",
+    "network, hardware and autonomous parameter GUI tabs"
+  ]
+}

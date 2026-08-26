@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
-  <title>AIR Trainer v1.2.0 · AIR Suite v1.2.0</title>
+  <title>AIR Trainer v1.3.1 · AIR Suite v1.3.1</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="docs.js"></script>
 </head>
@@ -14,16 +14,20 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
-        <strong>AIR Suite v1.2.0</strong>
+        <strong>AIR Suite v1.3.1</strong>
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
+    <div class="author-block">
+      <strong>Tobias Arlt</strong>
+      <span>Helmholtz-Zentrum Berlin</span>
+    </div>
     <nav>
       <span class="nav-section">AIR Suite</span>
       <a class="nav-link " href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
-      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <span class="nav-section">AIR Trainer v1.3.1</span>
       <a class="nav-link active" href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link " href="operation.html">Trainer operation</a>
       <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
@@ -45,12 +49,12 @@
       <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
       <a class="nav-link " href="changelog.html">Changelog</a>
     </nav>
-  </aside>
+</aside>
   <main class="content">
     <header class="page-header">
       <div>
         <p class="eyebrow">Training and model development</p>
-        <h1>AIR Trainer</h1>
+        <h1>AIR Trainer v1.3.1</h1>
         <p class="lead">Paired TIFF restoration training with plug-in CNNs, synthetic generators, selectable objectives and autonomous closed-loop control.</p>
         
       </div>
@@ -62,7 +66,12 @@
   <article class="card"><span class="kicker">Task 3</span><h3>Ring artifacts</h3><p>Full and partial concentric rings, radial irregularity, polarity variation and optional weak noise.</p></article>
 </section>
 <h2>Role in AIR Suite</h2>
-<p>AIR Trainer v1.2.0 creates and evaluates the checkpoints consumed by AIR Inference. It supports existing paired data, generated data, or both. Generator, CNN and loss plug-ins are selected independently. Validation loss, PSNR, SSIM, MAE, mask Dice, hyperparameters, batch decisions and previews are saved with the training run.</p>
+<p>AIR Trainer v1.3.1 creates and evaluates the checkpoints consumed by AIR Inference. It supports existing paired data, generated data, or both. Generator, CNN and loss plug-ins are selected independently, and multiple CNNs and losses may be combined in one benchmark run. Every CNN/loss candidate receives a fair cumulative processed-sample budget. Validation metrics, samples seen, optimizer steps, performance timing, hardware utilization, batch decisions and previews are saved with the training run.</p>
+<section class="grid three">
+  <article class="card"><span class="kicker">Fair comparison</span><h3>Equal samples seen</h3><p>Candidate budgets compensate for earlier sample-count differences so architectures and objectives are compared by processed data rather than epoch count alone.</p></article>
+  <article class="card"><span class="kicker">GPU throughput</span><h3>Measured pipeline</h3><p>Data wait, CPU transforms, host-to-device transfer, forward, backward, optimizer, validation, utilization and queue depths are recorded per epoch.</p></article>
+  <article class="card"><span class="kicker">Stable batch control</span><h3>VRAM hysteresis</h3><p>Batch size is a hardware setting. It changes only after repeated VRAM measurements or a hardware/architecture recalibration, then ramps by 10% per epoch toward the target band.</p></article>
+</section>
 <h2>Continue with the detailed Trainer reference</h2>
 <ul class="compact">
   <li><a href="operation.html">GUI and headless training operation</a></li>
@@ -74,7 +83,7 @@
 </ul>
 
     <footer>
-      <strong>AIR Suite</strong>
+      <strong>AIR Suite v1.3.1</strong>
       <span>Autonomous Image Restoration</span>
       <span>Tobias Arlt · Helmholtz-Zentrum Berlin</span>
     </footer>

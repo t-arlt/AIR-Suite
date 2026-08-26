@@ -12,25 +12,43 @@ from air_core.model_state import strip_module_prefix
 
 def checkpoint_paths(
     output_paths: Dict[str, str],
-    network_name: str,
+    candidate_name: str,
+    legacy_network_name: str = "",
 ) -> Dict[str, str]:
-    """Return all model-specific checkpoint and log paths."""
+    """Return candidate-specific checkpoint and log paths.
+
+    AIR Suite v1.3.1 stores each CNN/loss combination independently. The
+    optional legacy network name identifies the v1.2.0 location that may be
+    used once when no candidate checkpoint exists yet.
+    """
     checkpoint_root = os.path.join(
         output_paths["checkpoints"],
-        network_name,
+        candidate_name,
     )
-    log_root = os.path.join(output_paths["logs"], network_name)
+    log_root = os.path.join(output_paths["logs"], candidate_name)
     os.makedirs(checkpoint_root, exist_ok=True)
     os.makedirs(log_root, exist_ok=True)
     os.makedirs(output_paths["previews"], exist_ok=True)
+    legacy_latest = ""
+    legacy_best = ""
+    if legacy_network_name and legacy_network_name != candidate_name:
+        legacy_root = os.path.join(
+            output_paths["checkpoints"],
+            legacy_network_name,
+        )
+        legacy_latest = os.path.join(legacy_root, "latest_checkpoint.pt")
+        legacy_best = os.path.join(legacy_root, "best_model.pt")
     return {
+        "root": checkpoint_root,
         "latest": os.path.join(checkpoint_root, "latest_checkpoint.pt"),
         "best": os.path.join(checkpoint_root, "best_model.pt"),
         "history": os.path.join(log_root, "training_history.jsonl"),
         "preview": os.path.join(
             output_paths["previews"],
-            f"{network_name}_validation_preview.png",
+            f"{candidate_name}_validation_preview.png",
         ),
+        "legacy_latest": legacy_latest,
+        "legacy_best": legacy_best,
     }
 
 
@@ -53,8 +71,12 @@ def new_training_state() -> Dict[str, Any]:
     """Return the default resumable training state."""
     return {
         "epoch": 0,
+        "samples_seen": 0,
+        "optimizer_steps": 0,
+        "training_time_seconds": 0.0,
         "best_validation": float("inf"),
         "last_validation": float("inf"),
+        "batch_control_state": {},
         "history": {
             "train": [],
             "validation": [],
@@ -64,6 +86,12 @@ def new_training_state() -> Dict[str, Any]:
             "edge_error": [],
             "gradient_error": [],
             "mask_dice": [],
+            "samples_seen": [],
+            "optimizer_steps": [],
+            "batch_per_gpu": [],
+            "samples_per_second": [],
+            "gpu_utilization": [],
+            "vram_peak": [],
         },
         "loaded_at": datetime.now().isoformat(timespec="seconds"),
     }

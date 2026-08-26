@@ -1,4 +1,4 @@
-"""CSV persistence for compact cross-network training analysis."""
+"""CSV persistence for fair cross-network and performance analysis."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ CSV_FIELDS = [
     "time",
     "round",
     "task",
+    "candidate_id",
+    "candidate_display_name",
     "network",
     "network_display_name",
     "loss",
@@ -23,9 +25,42 @@ CSV_FIELDS = [
     "patch_size",
     "base_channels",
     "batch_per_gpu",
+    "next_batch_per_gpu",
+    "batch_adjustment_reason",
     "gpu_count",
     "total_batch",
+    "samples_per_epoch_target",
+    "samples_per_candidate_target",
+    "samples_seen_before_round",
+    "target_samples_seen",
+    "samples_seen_epoch",
+    "samples_seen_total",
+    "optimizer_steps_epoch",
+    "optimizer_steps_total",
+    "samples_per_second",
     "peak_vram_percent",
+    "effective_vram_peak_percent",
+    "gpu_utilization_mean",
+    "gpu_utilization_min",
+    "gpu_utilization_max",
+    "vram_used_mean_percent",
+    "vram_used_peak_percent",
+    "cpu_utilization_mean",
+    "ram_utilization_mean",
+    "data_loading_time",
+    "cpu_transform_time",
+    "h2d_transfer_time",
+    "forward_time",
+    "backward_time",
+    "optimizer_time",
+    "idle_wait_time",
+    "train_time",
+    "validation_time",
+    "epoch_wall_time",
+    "data_loader_queue_depth_mean",
+    "data_loader_queue_depth_peak",
+    "producer_queue_depth_mean",
+    "producer_queue_depth_peak",
     "learning_rate",
     "weight_decay",
     "mask_loss_scale",
@@ -41,6 +76,7 @@ CSV_FIELDS = [
     "gradient_error",
     "mask_dice",
     "hyperparameters_json",
+    "performance_json",
 ]
 
 
@@ -57,6 +93,7 @@ def append_training_overview(
     path = csv_overview_path(output_paths)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     hyperparameters = record.get("hyperparameters", {})
+    performance = record.get("performance", {})
     row = {field: record.get(field, "") for field in CSV_FIELDS}
     if isinstance(hyperparameters, dict):
         for key in (
@@ -70,6 +107,15 @@ def append_training_overview(
             row[key] = hyperparameters.get(key, row.get(key, ""))
         row["hyperparameters_json"] = json.dumps(
             hyperparameters,
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+    if isinstance(performance, dict):
+        for key in performance:
+            if key in row:
+                row[key] = performance[key]
+        row["performance_json"] = json.dumps(
+            performance,
             ensure_ascii=False,
             sort_keys=True,
         )

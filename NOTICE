@@ -1,0 +1,19 @@
+AIR Suite v1.3.1
+Autonomous Image Restoration
+
+Components:
+- AIR Trainer v1.3.1 (derived from legacy development stage 06)
+- AIR Inference Studio & Batch Processor v1.3.1
+
+Project author: Tobias Arlt
+Affiliation: Helmholtz-Zentrum Berlin
+
+AIR Suite is distributed under the Apache License, Version 2.0.
+See the LICENSE file included with this distribution for the full license text.
+
+Please cite AIR Suite in scientific publications and research outputs using
+the metadata provided in CITATION.cff.
+
+Third-party software and dependencies used with AIR Suite remain subject to
+their respective licenses and notices. This NOTICE file does not modify or
+replace those third-party terms.

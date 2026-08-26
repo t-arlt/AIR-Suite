@@ -346,7 +346,12 @@ class LossGraph:
         self._redraw()
 
     def update_network(self, payload: Dict[str, Any]) -> None:
-        name = str(payload.get("display_name") or payload.get("network", ""))
+        name = str(
+            payload.get("candidate_display_name")
+            or payload.get("candidate_id")
+            or payload.get("display_name")
+            or payload.get("network", "")
+        )
         history = payload.get("history", {})
         if not name or not isinstance(history, dict):
             return
@@ -546,11 +551,6 @@ class HyperparameterGraph:
                      for item in self.history],
                     dtype=np.float64,
                 ),
-                "Batch/GPU": np.asarray(
-                    [self._median_network_value(item, "batch_per_gpu")
-                     for item in self.history],
-                    dtype=np.float64,
-                ),
                 "Patch": np.asarray(
                     [float(item.get("patch_size", np.nan))
                      for item in self.history],
@@ -636,7 +636,7 @@ class HyperparameterGraph:
             )
         self.axis.set_ylim(-0.05, 1.05)
         self.axis.set_title(
-            "Adaptive hyperparameters (normalized per series)",
+            "Autonomous strategy parameters (normalized)",
             color=colors["text"],
             fontsize=8.5,
             fontweight="bold",
@@ -655,3 +655,254 @@ class HyperparameterGraph:
         _set_integer_xlim(self.axis, *self.epoch_range)
         self.figure.tight_layout(pad=0.6)
         self.canvas.draw_idle()
+
+
+class CandidateParameterGraph:
+    """Normalized per-epoch candidate parameters for one thematic tab."""
+
+    def __init__(
+        self,
+        parent: Any,
+        configuration: Dict[str, Any],
+        title: str,
+        mode: str,
+    ) -> None:
+        from tkinter import ttk
+
+        self.configuration = configuration
+        self.title = title
+        self.mode = mode
+        self.records: Dict[str, Dict[int, Dict[str, Any]]] = {}
+        self.epoch_range: Tuple[int, int] = (1, 1)
+        self.frame = ttk.Frame(parent, style="Inner.TFrame", padding=2)
+        self.figure = Figure(figsize=(5.0, 2.6), dpi=100)
+        self.axis = self.figure.add_subplot(111)
+        self.canvas = FigureCanvasTkAgg(self.figure, master=self.frame)
+        self.widget = self.canvas.get_tk_widget()
+        self.widget.pack(fill="both", expand=True)
+        self.apply_theme(configuration)
+
+    def grid(self, **kwargs: Any) -> None:
+        self.frame.grid(**kwargs)
+
+    def apply_theme(self, configuration: Dict[str, Any]) -> None:
+        self.configuration = configuration
+        colors = configuration["colors"]
+        self.figure.set_facecolor(colors["graph_background"])
+        self.widget.configure(
+            background=colors["graph_background"],
+            highlightthickness=0,
+            borderwidth=0,
+        )
+        self._redraw()
+
+    def set_epoch_range(self, epoch_range: Tuple[int, int]) -> None:
+        self.epoch_range = (
+            max(1, int(epoch_range[0])),
+            max(1, int(epoch_range[1])),
+        )
+        self._redraw()
+
+    def update_candidate(self, payload: Dict[str, Any]) -> None:
+        candidate = str(
+            payload.get("candidate_id")
+            or payload.get("network", "candidate")
+        )
+        try:
+            epoch = max(1, int(payload.get("epoch", 1)))
+        except (TypeError, ValueError):
+            epoch = 1
+        self.records.setdefault(candidate, {})[epoch] = dict(payload)
+        self._redraw()
+
+    @staticmethod
+    def _normalize(values: np.ndarray) -> np.ndarray:
+        finite = np.isfinite(values)
+        result = np.full_like(values, np.nan, dtype=np.float64)
+        if not np.any(finite):
+            return result
+        minimum = float(np.min(values[finite]))
+        maximum = float(np.max(values[finite]))
+        if maximum <= minimum:
+            result[finite] = 0.5
+        else:
+            result[finite] = (values[finite] - minimum) / (
+                maximum - minimum
+            )
+        return result
+
+    @staticmethod
+    def _nested_value(record: Dict[str, Any], path: Tuple[str, ...]) -> float:
+        value: Any = record
+        for key in path:
+            if not isinstance(value, dict):
+                return float("nan")
+            value = value.get(key)
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            return float("nan")
+        return number if np.isfinite(number) else float("nan")
+
+    def _definitions(self) -> List[Tuple[str, Tuple[str, ...]]]:
+        if self.mode == "hardware":
+            return [
+                ("Batch/GPU", ("batch_per_gpu",)),
+                ("GPU util.", ("performance", "gpu_utilization_mean")),
+                (
+                    "VRAM peak",
+                    ("performance", "effective_vram_peak_percent"),
+                ),
+                ("CPU util.", ("performance", "cpu_utilization_mean")),
+                ("RAM util.", ("performance", "ram_utilization_mean")),
+                (
+                    "Data wait",
+                    ("performance", "data_loading_time"),
+                ),
+                (
+                    "Loader queue",
+                    ("performance", "data_loader_queue_depth_mean"),
+                ),
+                (
+                    "Producer queue",
+                    ("performance", "producer_queue_depth_mean"),
+                ),
+            ]
+        return [
+            ("Learning rate", ("hyperparameters", "learning_rate")),
+            ("Weight decay", ("hyperparameters", "weight_decay")),
+            ("Mask loss", ("hyperparameters", "mask_loss_scale")),
+            ("Image loss", ("hyperparameters", "image_loss_scale")),
+            ("Detail loss", ("hyperparameters", "detail_loss_scale")),
+            (
+                "Augmentation",
+                ("hyperparameters", "augmentation_strength"),
+            ),
+            ("Samples/s", ("performance", "samples_per_second")),
+            ("Optimizer steps", ("optimizer_steps_total",)),
+        ]
+
+    def _median_series(
+        self,
+        epochs: np.ndarray,
+        path: Tuple[str, ...],
+    ) -> np.ndarray:
+        values = []
+        for epoch in epochs:
+            candidates = []
+            for records in self.records.values():
+                record = records.get(int(epoch))
+                if record is None:
+                    continue
+                value = self._nested_value(record, path)
+                if np.isfinite(value):
+                    candidates.append(value)
+            values.append(
+                float(np.median(candidates))
+                if candidates
+                else float("nan")
+            )
+        return np.asarray(values, dtype=np.float64)
+
+    def _redraw(self) -> None:
+        colors = self.configuration["colors"]
+        palette = _graph_palette(self.configuration, "hyperparameter_curve")
+        self.axis.clear()
+        self.axis.set_facecolor(colors["graph_background"])
+        all_epochs = sorted(
+            {
+                epoch
+                for records in self.records.values()
+                for epoch in records
+            }
+        )
+        plotted = False
+        if all_epochs:
+            epochs = np.asarray(all_epochs, dtype=np.int64)
+            for index, (label, path) in enumerate(self._definitions()):
+                values = self._median_series(epochs, path)
+                normalized = self._normalize(values)
+                finite = np.isfinite(normalized)
+                if not np.any(finite):
+                    continue
+                self.axis.plot(
+                    epochs[finite],
+                    normalized[finite],
+                    label=label,
+                    color=palette[index % len(palette)],
+                    linewidth=1.35,
+                )
+                plotted = True
+        if plotted:
+            legend = self.axis.legend(
+                loc="best",
+                fontsize=5.4,
+                frameon=True,
+                ncol=2,
+            )
+            legend.get_frame().set_facecolor(colors["panel_alt"])
+            legend.get_frame().set_edgecolor(colors["border"])
+            for text in legend.get_texts():
+                text.set_color(colors["text"])
+        else:
+            self.axis.text(
+                0.5,
+                0.5,
+                "Parameters appear after the first completed epoch.",
+                transform=self.axis.transAxes,
+                ha="center",
+                va="center",
+                color=colors["muted"],
+                fontsize=8,
+            )
+        self.axis.set_ylim(-0.05, 1.05)
+        self.axis.set_title(
+            self.title,
+            color=colors["text"],
+            fontsize=8.5,
+            fontweight="bold",
+        )
+        self.axis.set_xlabel("Epoch", color=colors["muted"], fontsize=7)
+        self.axis.set_yticks((0.0, 0.5, 1.0))
+        self.axis.tick_params(colors=colors["muted"], labelsize=6, length=2)
+        self.axis.grid(
+            True,
+            color=colors["border"],
+            linewidth=0.6,
+            alpha=0.65,
+        )
+        for spine in self.axis.spines.values():
+            spine.set_color(colors["border"])
+        _set_integer_xlim(self.axis, *self.epoch_range)
+        self.figure.tight_layout(pad=0.6)
+        self.canvas.draw_idle()
+
+
+class NetworkTrainingParameterGraph(CandidateParameterGraph):
+    """Scientific training parameters and processing throughput."""
+
+    def __init__(self, parent: Any, configuration: Dict[str, Any]) -> None:
+        super().__init__(
+            parent,
+            configuration,
+            "Network training parameters (normalized)",
+            "network",
+        )
+
+
+class HardwareParameterGraph(CandidateParameterGraph):
+    """Runtime hardware, batch and queue telemetry."""
+
+    def __init__(self, parent: Any, configuration: Dict[str, Any]) -> None:
+        super().__init__(
+            parent,
+            configuration,
+            "Hardware parameters (normalized)",
+            "hardware",
+        )
+
+
+class AutonomousParameterGraph(HyperparameterGraph):
+    """Alias clarifying that this graph shows autonomous strategy controls."""
+
+    pass

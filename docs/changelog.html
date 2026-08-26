@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
-  <title>Changelog · AIR Suite v1.2.0</title>
+  <title>Changelog · AIR Suite v1.3.1</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="docs.js"></script>
 </head>
@@ -14,16 +14,20 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
-        <strong>AIR Suite v1.2.0</strong>
+        <strong>AIR Suite v1.3.1</strong>
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
+    <div class="author-block">
+      <strong>Tobias Arlt</strong>
+      <span>Helmholtz-Zentrum Berlin</span>
+    </div>
     <nav>
       <span class="nav-section">AIR Suite</span>
       <a class="nav-link active" href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
-      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <span class="nav-section">AIR Trainer v1.3.1</span>
       <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link " href="operation.html">Trainer operation</a>
       <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
@@ -45,14 +49,27 @@
       <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
       <a class="nav-link active" href="changelog.html">Changelog</a>
     </nav>
-  </aside>
+</aside>
   <main class="content">
     <header class="page-header">
       <div>
         <p class="eyebrow">Version history</p>
         <h1>Changelog</h1>
         <p class="lead">Semantic suite releases and the retained AIR Trainer development stages.</p>
+        <div class="badges"><span class="badge">AIR Suite v1.3.1</span><span class="badge">Tobias Arlt</span><span class="badge">Helmholtz-Zentrum Berlin</span></div>
+      </div>
     </header>
+    <h2>AIR Suite v1.3.1</h2>
+    <ul>
+      <li>Added fair cumulative processed-sample budgets for every selected CNN/loss candidate.</li>
+      <li>Added simultaneous multi-selection of CNNs and loss functions for controlled architecture/objective benchmarking.</li>
+      <li>Added shared AIR Core modules for training budgets, conservative batch control and detailed performance telemetry.</li>
+      <li>Added configurable multi-process CPU generator workers and persistent DataLoader prefetching.</li>
+      <li>Batch size is now a hardware parameter: repeated VRAM measurements are required before 10% epoch-wise adjustments.</li>
+      <li>Added per-epoch timing, GPU/VRAM, CPU/RAM and loader/producer queue metrics to JSONL and CSV logs.</li>
+      <li>Added GUI tabs for network-training, hardware and autonomous parameter histories.</li>
+      <li>Kept multi-GPU <code>DataParallel</code> behavior unchanged.</li>
+    </ul>
     <h2>AIR Suite v1.2.0</h2>
     <ul>
       <li>Expanded the Suite launcher with Preferences, Help and manual Refresh controls.</li>
@@ -74,7 +91,17 @@
     </ul>
     <h2>AIR Suite v1.0.0</h2>
     <p>Combined AIR Trainer stage 06 and AIR Inference Studio &amp; Batch Processor in one repository with common network plug-ins, TIFF handling, CUDA process isolation and unified help.</p>
-    <footer><strong>AIR Suite</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+    <h2>Earlier AIR Trainer stages</h2>
+    <table><thead><tr><th>Stage</th><th>Main capability introduced</th></tr></thead><tbody>
+      <tr><td>06</td><td>Ring-artifact task, ring generator, radial-gradient loss and expanded standard losses.</td></tr>
+      <tr><td>05</td><td>Selectable loss plug-ins and expanded task-specific objectives.</td></tr>
+      <tr><td>04</td><td>External PNG branding, indexed previews, real-data preview input and interactive GUI output.</td></tr>
+      <tr><td>03</td><td>Adaptive closed-loop strategy, CSV history, CNN tournament, dynamic patch/batch/width and headless CLI.</td></tr>
+      <tr><td>02</td><td>Modular package structure, improved settings, asynchronous producer and isolated CUDA workers.</td></tr>
+      <tr><td>01</td><td>Unified image-restoration training with generator and CNN plug-ins.</td></tr>
+    </tbody></table>
+    <p>The machine-readable repository history is also available in <code>CHANGELOG.md</code>.</p>
+    <footer><strong>AIR Suite v1.3.1</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
   </main>
 </body>
 </html>

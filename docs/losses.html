@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
-  <title>Loss functions and comparison · AIR Suite v1.2.0</title>
+  <title>Loss functions and comparison · AIR Suite v1.3.1</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="docs.js"></script>
 </head>
@@ -14,16 +14,20 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
-        <strong>AIR Suite v1.2.0</strong>
+        <strong>AIR Suite v1.3.1</strong>
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
+    <div class="author-block">
+      <strong>Tobias Arlt</strong>
+      <span>Helmholtz-Zentrum Berlin</span>
+    </div>
     <nav>
       <span class="nav-section">AIR Suite</span>
       <a class="nav-link " href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
-      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <span class="nav-section">AIR Trainer v1.3.1</span>
       <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link " href="operation.html">Trainer operation</a>
       <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
@@ -45,7 +49,7 @@
       <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
       <a class="nav-link " href="changelog.html">Changelog</a>
     </nav>
-  </aside>
+</aside>
   <main class="content">
     <header class="page-header">
       <div>
@@ -76,7 +80,8 @@
 <ul class="compact"><li><code>mask_loss_scale</code> changes the influence of auxiliary mask supervision.</li><li><code>image_loss_scale</code> changes pixel-domain restoration terms.</li><li><code>detail_loss_scale</code> changes SSIM, gradients, radial gradients and detail-aware terms.</li><li><code>json_severity_weight</code> increases sample weight based on generator metadata.</li></ul>
 <div class="callout"><strong>Controlled comparison.</strong> When benchmarking CNN architectures, keep the loss plug-in and its parameters fixed. When benchmarking losses, keep the CNN, data split, seed, patch size and batch policy fixed.</div>
 
-    <footer><strong>AIR Suite</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+<div class="callout"><strong>Multi-loss benchmarking in AIR Trainer v1.3.1.</strong> One or more compatible losses may be selected together with one or more CNNs. AIR Trainer creates an independent checkpoint and history for every CNN/loss combination and applies the same cumulative processed-sample budget to support fair comparison.</div>
+    <footer><strong>AIR Suite v1.3.1</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
   </main>
 </body>
 </html>

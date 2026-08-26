@@ -1,4 +1,4 @@
-# AIR Suite v1.2.0 reference environment (Python 3.9)
+# AIR Suite v1.3.1 reference environment (Python 3.9)
 numpy==1.24.3
 Pillow==11.3.0
 scipy==1.13.1

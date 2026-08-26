@@ -1,21 +1,27 @@
-# AIR Suite v1.2.0
+# AIR Suite v1.3.1
 
 <small>Autonomous Image Restoration</small>
 
 **Author:** Tobias Arlt  
 **Institution:** Helmholtz-Zentrum Berlin
 
-**AIR Suite** combines model development and production inference for
+AIR Suite combines model development and production inference for
 restoration of grayscale TIFF tomography data:
 
-- **AIR Trainer** trains and compares restoration CNNs using paired
+- **AIR Trainer v1.3.1** trains and compares restoration CNNs using paired
   data, synthetic generators, selectable loss functions, adaptive training,
   checkpoint provenance, CUDA and multi-GPU execution.
-- **AIR Inference Studio & Batch Processor** ranks compatible Trainer
+- **AIR Inference Studio & Batch Processor v1.3.1** ranks compatible Trainer
   checkpoints, previews one selected model, and applies it recursively to
   complete TIFF folder trees.
+- **AIR Core** supplies the task contracts, plug-in registry, TIFF handling,
+  normalization, checkpoint provenance, model-selection profiles, shared
+  GUI primitives and run manifests used by both applications.
 
-![image](suite_icon.png)
+The shared core prevents the Trainer and Inference applications from silently
+using different network definitions, task semantics or preprocessing rules.
+New checkpoints store the exact model-input normalization used during
+training and a human-readable sidecar manifest.
 
 ## AIR Suite launcher
 
@@ -29,7 +35,7 @@ The launcher starts Trainer or Inference in separate processes and provides a
 read-only environment overview before work begins:
 
 - Python and all pinned package versions;
-- PyTorch/torchvision CUDA 11.8 versions;
+- PyTorch/torchvision CUDA 11.8 wheel versions;
 - NVIDIA driver CUDA capability from `nvidia-smi`;
 - physical/logical CPU-core counts;
 - total, available and free system RAM;
@@ -40,26 +46,35 @@ and missing components in red. The launcher does not import PyTorch and does
 not create a CUDA context. Preferences control startup checks, hardware refresh
 and whether the launcher remains open after starting a component.
 
-
 ## Main capabilities
+
 ### AIR Trainer
 
 - Denoising, motion-artifact correction and ring-artifact correction.
-- Train model basied on your existing data, generated data, or a combination of both.
-- Runs on low-spec computers and servers: Dynamic batch size, patch curriculum, hyperparameter adaptation and CNN
-  tournament modes.
-- Evaluate models: validation loss, PSNR, SSIM, MAE, edge error, gradient error and mask Dice.
+- Existing data, generated data, or a combination of both.
+- `gen_*.py`, `net_*.py` and `loss_*.py` plug-ins.
+- Multi-select CNN and loss benchmarking, using one independent candidate
+  for every selected CNN/loss combination.
+- Equal processed-sample budgets for fairer cross-model comparisons.
+- Conservative VRAM-guided batch control with repeated-measurement hysteresis;
+  batch size is treated as a hardware parameter, not a scientific
+  hyperparameter.
+- Multi-process CPU generators, persistent DataLoader workers and detailed
+  per-epoch performance profiling for GPU-pipeline optimization.
+- Patch curriculum, hyperparameter adaptation and CNN tournament modes.
+- Validation loss, PSNR, SSIM, MAE, edge error, gradient error and mask Dice.
 - Restartable checkpoints with task, architecture, data and environment
   provenance.
-- Add your own plug-ins: `gen_*.py`, `net_*.py` and `loss_*.py` plug-ins.
 
 ### AIR Inference Studio & Batch Processor
 
 - Thematic model browser grouped by restoration task.
 - Transparent selection profiles for general quality, microstructure
   preservation, conservative restoration and task-specific ranking.
-- Architecture-based compatibility checking.
-- Exact reuse of parameters, such as model-input normalization, used during AIR Trainer training.
+- Architecture-based compatibility checking. A harmless source-file or
+  formatting change no longer blocks a checkpoint when its parameter
+  structure is unchanged.
+- Exact reuse of the model-input normalization used during AIR Trainer training.
 - Automatic first-image preview with previous/next navigation, scrollbars,
   panning and mouse-wheel zoom.
 - Recursive TIFF processing while preserving relative folder structure,
@@ -67,8 +82,7 @@ and whether the launcher remains open after starting a component.
 - Disposable CUDA workers, isolated auto-batch probes, OOM retry and
   `DataParallel` for selected GPUs.
 - Extended CSV provenance and a reproducible `run_manifest.json`.
-- One implementation shared by GUI, headless and the external Python API.
-
+- One implementation shared by GUI, CLI and the external Python API.
 
 ## Reference environment
 
@@ -82,7 +96,6 @@ and whether the launcher remains open after starting a component.
 - Numba 0.60.0
 - PyTorch 2.7.1+cu118
 - torchvision 0.22.1+cu118
-
 
 ## Installation
 
@@ -105,17 +118,15 @@ python -m pip install -e . --no-deps
 
 ## Start the applications
 
-Windows and Linux launcher scripts are included in the repository root.
-
 ```bash
 python run_suite.py
 python run_trainer.py
 python run_inference.py
 ```
 
-## Examples
+Windows and Linux launcher scripts are included in the repository root.
 
-### Headless inference
+## Headless inference
 
 Select the best compatible model for a task and profile:
 
@@ -143,7 +154,7 @@ python run_inference.py --list-models \
   --selection-profile microstructure
 ```
 
-### Python API
+## Python API
 
 ```python
 from air_inference import InferenceConfig
@@ -172,6 +183,27 @@ if __name__ == "__main__":
     main()
 ```
 
+The main guard is required for Windows-compatible multiprocessing. The caller,
+GUI and CLI do not initialize CUDA; model scanning, probing and inference run
+in child processes.
+
+## Checkpoint and inference provenance
+
+Each new Trainer checkpoint contains and writes to a sidecar manifest:
+
+- formal `TaskSpec` and channel semantics;
+- network, loss and generator names, versions and hashes;
+- architecture signature independent of source formatting;
+- exact training and inference normalization policies;
+- dataset count and deterministic dataset-manifest hash;
+- patch, base-channel and batch settings;
+- Python, PyTorch, CUDA and platform information;
+- validation metrics and training history.
+
+Each inference run records the selected model, ranking profile, complete
+configuration, GPU selection, environment, file counts and final status in
+`run_manifest.json`. Per-image details and optional input/output hashes are
+written to `inference_log.csv`.
 
 ## Documentation
 
@@ -180,13 +212,14 @@ Open [`docs/index.html`](docs/index.html).
 Important sections:
 
 - [Suite launcher and diagnostics](docs/launcher.html)
+- [Shared core and compatibility](docs/shared_core.html)
 - [Model selection and profiles](docs/model_selection.html)
 - [Inference GUI and batch processing](docs/inference_operation.html)
 - [CLI and Python API](docs/inference_api.html)
 - [Inference outputs and provenance](docs/inference_outputs.html)
 - [CUDA, multi-GPU and headless operation](docs/cuda_headless.html)
 - [Adding plug-ins](docs/extending.html)
-
+- [Changelog](docs/changelog.html)
 
 ## Scope and scientific responsibility
 
@@ -195,4 +228,3 @@ include model ensembles, automatic video creation or a dry-run estimator.
 Restored images must be validated on representative experimental data. A
 visually plausible output is not evidence that phase boundaries, small
 structures or gray values are physically correct.
-

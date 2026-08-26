@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
-  <title>Data layout and outputs · AIR Suite v1.2.0</title>
+  <title>Data layout and outputs · AIR Suite v1.3.1</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="docs.js"></script>
 </head>
@@ -14,16 +14,20 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
-        <strong>AIR Suite v1.2.0</strong>
+        <strong>AIR Suite v1.3.1</strong>
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
+    <div class="author-block">
+      <strong>Tobias Arlt</strong>
+      <span>Helmholtz-Zentrum Berlin</span>
+    </div>
     <nav>
       <span class="nav-section">AIR Suite</span>
       <a class="nav-link " href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
-      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <span class="nav-section">AIR Trainer v1.3.1</span>
       <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link " href="operation.html">Trainer operation</a>
       <a class="nav-link active" href="outputs.html">Trainer data &amp; outputs</a>
@@ -45,13 +49,15 @@
       <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
       <a class="nav-link " href="changelog.html">Changelog</a>
     </nav>
-  </aside>
+</aside>
   <main class="content">
     <header class="page-header">
       <div>
         <p class="eyebrow">AIR Trainer documentation</p>
         <h1>Data layout and outputs</h1>
         <p class="lead">Required paired-TIFF structure, generated sample quartets, checkpoints, previews and CSV history.</p>
+        <div class="badges"><span class="badge">Recursive TIFF indexing</span><span class="badge">Atomic sample publication</span><span class="badge">CSV traceability</span></div>
+      </div>
     </header>
     
 <h2>Existing training-data layout</h2>
@@ -87,7 +93,7 @@
     │   ├── MASK/
     │   └── JSON/
     ├── checkpoints/
-    │   └── &lt;network&gt;/
+    │   └── &lt;network&gt;__&lt;loss&gt;/
     ├── logs/
     │   ├── training_overview.csv
     │   └── ...
@@ -104,6 +110,8 @@
 <tr><td><code>JSON/&lt;id&gt;.json</code></td><td>Generator parameters, severity, task, data type and traceability metadata.</td></tr>
 </tbody></table>
 
+<h2>Performance and fair-budget records</h2>
+<p>Each epoch row records the CNN/loss candidate, target and actual processed samples, cumulative samples seen, optimizer steps, current and next batch size, batch-adjustment reason, data-loading and transform time, H2D transfer, forward, backward, optimizer, validation and idle/wait time, GPU and VRAM statistics, CPU and RAM use, and DataLoader/producer queue depths. CPU-transform time is the cumulative work reported by samples and may exceed wall time when DataLoader workers operate in parallel. These fields support reproducible throughput analysis and fair model comparison.</p>
 <h2>Training overview CSV</h2>
 <p><code>logs/training_overview.csv</code> is the compact cross-network record. One row is appended per completed epoch. Key columns include:</p>
 <div class="grid two">
@@ -115,9 +123,9 @@
 <p>Preview filenames use a persistent running index to preserve temporal order. Validation previews contain input, ground truth, restoration and a confidence heat-map overlay. Real-data previews contain no ground truth and clearly mark that panel. Large real TIFFs are processed in overlapping tiles.</p>
 
 <h2>Checkpoints</h2>
-<p>Each CNN has its own checkpoint directory. The checkpoint contains model weights, optimizer and scheduler state, active loss, hyperparameters, epoch counters and history. Checkpoints are task- and architecture-specific; do not assume interchangeability between different CNN plug-ins or base-channel widths.</p>
+<p>Each CNN/loss candidate has its own checkpoint directory. The checkpoint contains model weights, optimizer and scheduler state, active loss, hyperparameters, epoch counters and history. Checkpoints are task- and architecture-specific; do not assume interchangeability between different CNN plug-ins or base-channel widths.</p>
 
-    <footer><strong>AIR Suite</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+    <footer><strong>AIR Suite v1.3.1</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
   </main>
 </body>
 </html>

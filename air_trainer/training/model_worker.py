@@ -1,8 +1,9 @@
-"""Isolated per-network training process.
+"""Isolated per-candidate training process for AIR Trainer.
 
-PyTorch is imported only after ``CUDA_VISIBLE_DEVICES`` has been set. The GUI
-and controller therefore never own a CUDA context. Each CNN round runs in a
-fresh child process so OOM and launch failures cannot poison later rounds.
+PyTorch is imported only after ``CUDA_VISIBLE_DEVICES`` has been set. Each
+CNN/loss candidate runs in a fresh child process so OOM and launch failures
+cannot poison later training. AIR Suite v1.3.1 adds equal-sample budgets,
+conservative VRAM-driven batch adaptation and detailed epoch telemetry.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
 
+from air_core.training_budget import candidate_id, candidate_label
 from air_trainer.core.messages import process_log, safe_queue_put
 from air_trainer.core.plugin_registry import PluginRecord
 
@@ -41,6 +43,7 @@ def _failure_reason(error: BaseException) -> str:
         "device-side assert",
         "launch failure",
         "unspecified launch failure",
+        "illegal memory access",
     )
     if any(token in text for token in cuda_tokens):
         return "cuda_error"
@@ -70,7 +73,7 @@ def _autocast_context(torch: Any, enabled: bool) -> Any:
 
 def _seed_everything(torch: Any, seed: int) -> None:
     random.seed(seed)
-    np.random.seed(seed)
+    np.random.seed(seed % (2**32 - 1))
     torch.manual_seed(seed)
     if torch.cuda.is_available() and torch.cuda.device_count() > 0:
         try:
@@ -117,8 +120,12 @@ def _required_multiple(module: Any) -> int:
 def _new_state() -> Dict[str, Any]:
     return {
         "epoch": 0,
+        "samples_seen": 0,
+        "optimizer_steps": 0,
+        "training_time_seconds": 0.0,
         "best_validation": float("inf"),
         "last_validation": float("inf"),
+        "batch_control_state": {},
         "history": {
             "train": [],
             "validation": [],
@@ -128,6 +135,12 @@ def _new_state() -> Dict[str, Any]:
             "edge_error": [],
             "gradient_error": [],
             "mask_dice": [],
+            "samples_seen": [],
+            "optimizer_steps": [],
+            "batch_per_gpu": [],
+            "samples_per_second": [],
+            "gpu_utilization": [],
+            "vram_peak": [],
         },
     }
 
@@ -145,7 +158,7 @@ def _load_json_dict(path: str) -> Dict[str, Any]:
 
 def _load_checkpoint(
     torch: Any,
-    path: str,
+    paths: Dict[str, str],
     task: str,
     network: PluginRecord,
     loss_record: PluginRecord,
@@ -155,12 +168,19 @@ def _load_checkpoint(
     scaler: Any,
     message_queue: Any,
 ) -> Dict[str, Any]:
-    """Load a compatible checkpoint and handle loss changes safely."""
+    """Load the candidate checkpoint or a compatible legacy network model."""
     from air_trainer.training.checkpoints import strip_module_prefix
 
     state = _new_state()
+    path = paths["latest"]
+    legacy = False
     if not os.path.isfile(path):
-        return state
+        legacy_path = str(paths.get("legacy_latest", ""))
+        if legacy_path and os.path.isfile(legacy_path):
+            path = legacy_path
+            legacy = True
+        else:
+            return state
     try:
         try:
             checkpoint = torch.load(
@@ -180,11 +200,11 @@ def _load_checkpoint(
         )
         checkpoint_loss = checkpoint.get("loss_name")
         loss_changed = checkpoint_loss not in (None, loss_record.name)
-        if loss_changed:
+        if legacy or loss_changed:
             process_log(
                 message_queue,
-                "The loss function changed; model weights were loaded, "
-                "while optimizer, scheduler and AMP scaler were reset.",
+                "Compatible model weights were loaded; optimizer, scheduler "
+                "and AMP scaler start fresh for this CNN/loss candidate.",
             )
         else:
             try:
@@ -199,20 +219,38 @@ def _load_checkpoint(
                 scaler.load_state_dict(checkpoint.get("scaler_state", {}))
             except Exception:
                 process_log(message_queue, "AMP scaler was reinitialized.")
-        state["epoch"] = int(checkpoint.get("epoch", 0))
-        state["best_validation"] = float(
-            checkpoint.get("best_validation", float("inf"))
-        )
-        state["last_validation"] = float(
-            checkpoint.get("last_validation", float("inf"))
-        )
-        loaded_history = checkpoint.get("history", {})
-        for key in state["history"]:
-            state["history"][key] = list(loaded_history.get(key, []))
-        process_log(
-            message_queue,
-            f"Checkpoint loaded at epoch {state['epoch']}.",
-        )
+        if not legacy and not loss_changed:
+            state["epoch"] = int(checkpoint.get("epoch", 0))
+            state["samples_seen"] = int(checkpoint.get("samples_seen", 0))
+            state["optimizer_steps"] = int(
+                checkpoint.get("optimizer_steps", 0)
+            )
+            state["training_time_seconds"] = float(
+                checkpoint.get("training_time_seconds", 0.0)
+            )
+            state["best_validation"] = float(
+                checkpoint.get("best_validation", float("inf"))
+            )
+            state["last_validation"] = float(
+                checkpoint.get("last_validation", float("inf"))
+            )
+            state["batch_control_state"] = dict(
+                checkpoint.get("batch_control_state", {})
+            )
+            loaded_history = checkpoint.get("history", {})
+            for key in state["history"]:
+                state["history"][key] = list(loaded_history.get(key, []))
+            process_log(
+                message_queue,
+                f"Checkpoint loaded at epoch {state['epoch']}; "
+                f"{state['samples_seen']} samples seen.",
+            )
+        else:
+            process_log(
+                message_queue,
+                "Architecture-compatible weights were used as initialization; "
+                "candidate counters and metric histories start at zero.",
+            )
     except Exception as exc:
         process_log(
             message_queue,
@@ -237,12 +275,13 @@ def _checkpoint_payload(
     dataset_count: int,
     dataset_hash: str,
     torch_module: Any,
+    candidate_name: str,
 ) -> Dict[str, Any]:
     """Build a complete, restartable checkpoint payload."""
     from air_core.normalization import NormalizationPolicy
     from air_core.provenance import build_checkpoint_provenance
-    from air_core.version import PROVENANCE_SCHEMA_VERSION
     from air_core.tasks import get_task_spec
+    from air_core.version import PROVENANCE_SCHEMA_VERSION
     from air_trainer.version import APP_VERSION
 
     model_state = model.state_dict()
@@ -265,6 +304,7 @@ def _checkpoint_payload(
     return {
         "application_version": APP_VERSION,
         "checkpoint_schema_version": PROVENANCE_SCHEMA_VERSION,
+        "candidate_id": candidate_name,
         "task": task,
         "task_spec": get_task_spec(task).to_dict(),
         "network_name": network.name,
@@ -280,8 +320,12 @@ def _checkpoint_payload(
         "scheduler_state": scheduler.state_dict(),
         "scaler_state": scaler.state_dict(),
         "epoch": state["epoch"],
+        "samples_seen": state["samples_seen"],
+        "optimizer_steps": state["optimizer_steps"],
+        "training_time_seconds": state["training_time_seconds"],
         "best_validation": state["best_validation"],
         "last_validation": state["last_validation"],
+        "batch_control_state": state["batch_control_state"],
         "history": state["history"],
         "batch_per_gpu": batch_per_gpu,
         "base_channels": int(configuration["training"]["base_channels"]),
@@ -299,7 +343,6 @@ def _save_checkpoint(
     checkpoint: Dict[str, Any],
     path: str,
 ) -> None:
-    """Save a checkpoint and its human-readable provenance sidecar."""
     from air_core.provenance import write_manifest
     from air_trainer.training.checkpoints import atomic_torch_save
 
@@ -316,6 +359,23 @@ def _apply_optimizer_hyperparameters(
         group["weight_decay"] = float(hyperparameters["weight_decay"])
 
 
+def _phase_started(torch: Any, device: Any, synchronize: bool) -> float:
+    if synchronize and device.type == "cuda":
+        torch.cuda.synchronize(device)
+    return time.perf_counter()
+
+
+def _phase_elapsed(
+    torch: Any,
+    device: Any,
+    started: float,
+    synchronize: bool,
+) -> float:
+    if synchronize and device.type == "cuda":
+        torch.cuda.synchronize(device)
+    return time.perf_counter() - started
+
+
 def _train_epoch(
     torch: Any,
     active_model: Any,
@@ -330,18 +390,75 @@ def _train_epoch(
     amp_enabled: bool,
     configuration: Dict[str, Any],
     stop_event: Any,
-) -> float:
-    """Train one epoch with the selected loss-function plug-in."""
+) -> Tuple[float, Dict[str, float], int, int]:
+    """Train one fair-budget epoch and return detailed timing telemetry."""
+    from air_core.performance import (
+        finalize_timing_profile,
+        loader_queue_depth,
+        mean_or_nan,
+    )
+
     active_model.train()
     accumulated = 0.0
     batch_count = 0
-    for batch in loader:
+    sample_count = 0
+    optimizer_steps = 0
+    timings = {
+        "data_loading_time": 0.0,
+        "cpu_transform_time": 0.0,
+        "h2d_transfer_time": 0.0,
+        "forward_time": 0.0,
+        "backward_time": 0.0,
+        "optimizer_time": 0.0,
+    }
+    queue_depths: List[float] = []
+    sample_every = max(
+        1,
+        int(
+            configuration.get("performance", {}).get(
+                "cuda_timing_sample_every_batches",
+                10,
+            )
+        ),
+    )
+    sampled_phase_values: Dict[str, List[float]] = {
+        "h2d_transfer_time": [],
+        "forward_time": [],
+        "backward_time": [],
+        "optimizer_time": [],
+    }
+    iterator = iter(loader)
+    epoch_started = time.perf_counter()
+    data_started = epoch_started
+    while True:
+        try:
+            batch = next(iterator)
+        except StopIteration:
+            break
+        timings["data_loading_time"] += time.perf_counter() - data_started
         if stop_event.is_set():
             break
+        try:
+            timings["cpu_transform_time"] += float(
+                batch.get("cpu_transform_seconds", 0.0)
+            )
+        except (TypeError, ValueError):
+            pass
+        queue_depth = loader_queue_depth(iterator)
+        if queue_depth is not None:
+            queue_depths.append(queue_depth)
+        synchronize = device.type == "cpu" or batch_count % sample_every == 0
+
+        started = _phase_started(torch, device, synchronize)
         images = batch["image"].to(device, non_blocking=True)
         targets = batch["target"].to(device, non_blocking=True)
         masks = batch["mask"].to(device, non_blocking=True)
+        elapsed = _phase_elapsed(torch, device, started, synchronize)
+        if synchronize:
+            sampled_phase_values["h2d_transfer_time"].append(elapsed)
+
         optimizer.zero_grad(set_to_none=True)
+        started = _phase_started(torch, device, synchronize)
         with _autocast_context(torch, amp_enabled):
             prediction = active_model(images)
             losses = loss_module.loss_per_sample(
@@ -354,19 +471,58 @@ def _train_epoch(
                 loss_parameters,
             )
             loss = losses.mean()
+        elapsed = _phase_elapsed(torch, device, started, synchronize)
+        if synchronize:
+            sampled_phase_values["forward_time"].append(elapsed)
         if not torch.isfinite(loss):
+            data_started = time.perf_counter()
             continue
+
+        started = _phase_started(torch, device, synchronize)
         scaler.scale(loss).backward()
         scaler.unscale_(optimizer)
         torch.nn.utils.clip_grad_norm_(
             raw_model.parameters(),
             float(configuration["hardware"]["gradient_clip"]),
         )
+        elapsed = _phase_elapsed(torch, device, started, synchronize)
+        if synchronize:
+            sampled_phase_values["backward_time"].append(elapsed)
+
+        started = _phase_started(torch, device, synchronize)
         scaler.step(optimizer)
         scaler.update()
-        accumulated += float(loss.detach().cpu())
+        elapsed = _phase_elapsed(torch, device, started, synchronize)
+        if synchronize:
+            sampled_phase_values["optimizer_time"].append(elapsed)
+
+        current_samples = int(images.shape[0])
+        accumulated += float(loss.detach().cpu()) * current_samples
+        sample_count += current_samples
         batch_count += 1
-    return accumulated / max(1, batch_count)
+        optimizer_steps += 1
+        data_started = time.perf_counter()
+
+    train_time = time.perf_counter() - epoch_started
+    for key, values in sampled_phase_values.items():
+        if values and batch_count > 0:
+            timings[key] = mean_or_nan(values) * batch_count
+    profile = finalize_timing_profile(timings, train_time)
+    profile["data_loader_queue_depth_mean"] = mean_or_nan(queue_depths)
+    profile["data_loader_queue_depth_peak"] = (
+        max(queue_depths) if queue_depths else float("nan")
+    )
+    profile["batches"] = float(batch_count)
+    profile["samples"] = float(sample_count)
+    profile["samples_per_second"] = (
+        float(sample_count) / train_time if train_time > 0.0 else float("nan")
+    )
+    return (
+        accumulated / max(1, sample_count),
+        profile,
+        sample_count,
+        optimizer_steps,
+    )
 
 
 def _validate(
@@ -385,10 +541,12 @@ def _validate(
     Dict[str, float],
     Dict[str, np.ndarray],
     List[Dict[str, Any]],
+    float,
 ]:
-    """Validate one epoch with the selected loss-function plug-in."""
+    """Validate one epoch and return the total validation wall time."""
     from air_trainer.training.objectives import quality_metrics
 
+    validation_started = time.perf_counter()
     active_model.eval()
     loss_sum = 0.0
     sample_count = 0
@@ -434,7 +592,7 @@ def _validate(
                 masks,
                 configuration,
             )
-            current_batch = images.shape[0]
+            current_batch = int(images.shape[0])
             loss_values = losses.detach().float().cpu().numpy()
             loss_sum += float(np.sum(loss_values))
             sample_count += current_batch
@@ -473,7 +631,13 @@ def _validate(
                 }
     divisor = max(1, sample_count)
     aggregate = {key: value / divisor for key, value in metric_sums.items()}
-    return loss_sum / divisor, aggregate, preview, hard_samples
+    return (
+        loss_sum / divisor,
+        aggregate,
+        preview,
+        hard_samples,
+        time.perf_counter() - validation_started,
+    )
 
 
 def _reset_peak_memory(torch: Any, local_ids: Sequence[int]) -> None:
@@ -501,27 +665,77 @@ def _peak_vram(
     return peak, values
 
 
+def _shutdown_loader(loader: Any) -> None:
+    """Stop persistent workers before rebuilding a loader at a new batch."""
+    iterator = getattr(loader, "_iterator", None)
+    shutdown = getattr(iterator, "_shutdown_workers", None)
+    if callable(shutdown):
+        try:
+            shutdown()
+        except Exception:
+            pass
+
+
+def _performance_record(
+    train_profile: Dict[str, Any],
+    resource_profile: Dict[str, Any],
+    validation_time: float,
+    peak_vram: float,
+) -> Dict[str, Any]:
+    result = dict(train_profile)
+    result.update(resource_profile)
+    result["validation_time"] = float(validation_time)
+    result["vram_allocated_peak_percent"] = float(peak_vram)
+    sampled_peak = result.get("vram_used_peak_percent", float("nan"))
+    try:
+        sampled_peak = float(sampled_peak)
+    except (TypeError, ValueError):
+        sampled_peak = float("nan")
+    if np.isfinite(sampled_peak) and np.isfinite(peak_vram):
+        result["effective_vram_peak_percent"] = max(sampled_peak, peak_vram)
+    elif np.isfinite(sampled_peak):
+        result["effective_vram_peak_percent"] = sampled_peak
+    else:
+        result["effective_vram_peak_percent"] = peak_vram
+    return result
+
+
+def _copy_dict(values: Dict[str, Any]) -> Dict[str, Any]:
+    return {str(key): value for key, value in values.items()}
+
+
 def model_training_process_entry(
     payload: Dict[str, Any],
     stop_event: Any,
     message_queue: Any,
 ) -> None:
-    """Train one selected CNN in a fresh CPU/CUDA process."""
+    """Train one selected CNN/loss candidate in a fresh process."""
     network = PluginRecord.from_dict(payload["network"])
     loss_record = PluginRecord.from_dict(payload["loss"])
+    candidate_name = str(
+        payload.get("candidate_id")
+        or candidate_id(network.name, loss_record.name)
+    )
+    display_name = candidate_label(
+        network.display_name,
+        loss_record.display_name,
+    )
     gpu_ids = [int(value) for value in payload.get("gpu_ids", [])]
     _set_visible_devices(gpu_ids)
     reason = "success"
+    current_batch_for_exit = max(1, int(payload.get("batch_per_gpu", 1)))
     try:
         process_log(
             message_queue,
-            f"{network.name}: training process started; importing PyTorch.",
+            f"{display_name}: training process started; importing PyTorch.",
         )
         import torch
         import torch.nn as nn
 
-        process_log(message_queue, f"{network.name}: PyTorch imported.")
-
+        from air_core.batch_control import observe_vram_and_adjust
+        from air_core.performance import ResourceSampler
+        from air_core.provenance import dataset_manifest_hash
+        from air_trainer.config.manager import deep_merge
         from air_trainer.core.dataset_index import (
             scan_training_records,
             scan_training_sources,
@@ -529,7 +743,6 @@ def model_training_process_entry(
         from air_trainer.core.plugin_registry import import_plugin_module
         from air_trainer.training.checkpoints import (
             append_jsonl,
-            atomic_torch_save,
             checkpoint_paths,
         )
         from air_trainer.training.csv_history import append_training_overview
@@ -552,16 +765,34 @@ def model_training_process_entry(
         real_data_root = str(payload.get("real_data_root", "")).strip()
         epochs = max(1, int(payload["epochs"]))
         batch_per_gpu = max(1, int(payload["batch_per_gpu"]))
+        current_batch_for_exit = batch_per_gpu
         hyperparameters = {
             key: float(value)
             for key, value in payload.get("hyperparameters", {}).items()
         }
         round_context = dict(payload.get("round_context", {}))
         current_round = int(round_context.get("round", 0))
+        samples_per_epoch = max(
+            1,
+            int(round_context.get("samples_per_epoch", 1)),
+        )
+        samples_per_candidate = max(
+            samples_per_epoch * epochs,
+            int(round_context.get("samples_per_candidate", 0)),
+        )
+        samples_seen_before = max(
+            0,
+            int(round_context.get("samples_seen_before", 0)),
+        )
+        target_samples_seen = max(
+            samples_seen_before + samples_per_candidate,
+            int(round_context.get("target_samples_seen", 0)),
+        )
         _seed_everything(
             torch,
             int(configuration["application"]["seed"])
             + int(network.file_hash[:8], 16)
+            + int(loss_record.file_hash[:8], 16)
             + current_round,
         )
         _configure_torch(torch, configuration)
@@ -572,11 +803,8 @@ def model_training_process_entry(
         )
         if not callable(getattr(loss_module, "loss_per_sample", None)):
             raise ValueError(
-                "The selected loss plug-in has no loss_per_sample() "
-                "function."
+                "The selected loss plug-in has no loss_per_sample() function."
             )
-        from air_trainer.config.manager import deep_merge
-
         default_function = getattr(
             loss_module,
             "get_default_parameters",
@@ -613,12 +841,14 @@ def model_training_process_entry(
             patience=int(configuration["training"]["scheduler_patience"]),
         )
         mode = str(configuration["hardware"]["device_mode"]).lower()
-        cuda_count = torch.cuda.device_count() if torch.cuda.is_available() else 0
+        cuda_count = (
+            torch.cuda.device_count() if torch.cuda.is_available() else 0
+        )
         if mode == "cpu" or cuda_count <= 0:
             device = torch.device("cpu")
             local_ids: List[int] = []
             amp_enabled = False
-            process_log(message_queue, f"{network.name}: CPU training.")
+            process_log(message_queue, f"{display_name}: CPU training.")
         else:
             torch.cuda.set_device(0)
             device = torch.device("cuda:0")
@@ -626,14 +856,18 @@ def model_training_process_entry(
             amp_enabled = bool(configuration["hardware"]["use_amp"])
             process_log(
                 message_queue,
-                f"{network.name}: CUDA on physical GPUs {gpu_ids}; "
+                f"{display_name}: CUDA on physical GPUs {gpu_ids}; "
                 f"local IDs {local_ids}.",
             )
         scaler = _create_grad_scaler(torch, amp_enabled)
-        paths = checkpoint_paths(output_paths, network.name)
+        paths = checkpoint_paths(
+            output_paths,
+            candidate_name,
+            legacy_network_name=network.name,
+        )
         state = _load_checkpoint(
             torch,
-            paths["latest"],
+            paths,
             task,
             network,
             loss_record,
@@ -643,10 +877,17 @@ def model_training_process_entry(
             scaler,
             message_queue,
         )
+        incoming_batch_state = payload.get("batch_control_state", {})
+        if isinstance(incoming_batch_state, dict) and incoming_batch_state:
+            state["batch_control_state"] = dict(incoming_batch_state)
         if not hyperparameters:
             hyperparameters = {
-                "learning_rate": float(configuration["training"]["learning_rate"]),
-                "weight_decay": float(configuration["training"]["weight_decay"]),
+                "learning_rate": float(
+                    configuration["training"]["learning_rate"]
+                ),
+                "weight_decay": float(
+                    configuration["training"]["weight_decay"]
+                ),
                 "mask_loss_scale": 1.0,
                 "image_loss_scale": 1.0,
                 "detail_loss_scale": 1.0,
@@ -665,27 +906,15 @@ def model_training_process_entry(
         minimum = int(configuration["application"]["minimum_training_images"])
         if len(records) < minimum:
             raise RuntimeError(
-                f"Only {len(records)} complete IMAGE/GT pairs were "
-                f"found; the minimum is {minimum}."
+                f"Only {len(records)} complete IMAGE/GT pairs were found; "
+                f"the minimum is {minimum}."
             )
-        from air_core.provenance import dataset_manifest_hash
-
         dataset_hash = dataset_manifest_hash(records)
         model.to(device)
         _optimizer_to_device(torch, optimizer, device)
         gpu_count = max(1, len(local_ids))
-        total_batch = batch_per_gpu * gpu_count
         difficulty_manifest = _load_json_dict(
             str(payload.get("difficulty_manifest_path", ""))
-        )
-        training_loader, validation_loader = build_data_loaders(
-            records,
-            configuration,
-            total_batch,
-            device.type == "cuda",
-            _required_multiple(module),
-            difficulty_manifest=difficulty_manifest,
-            current_round=current_round,
         )
         active_model: nn.Module = model
         if len(local_ids) > 1:
@@ -694,40 +923,80 @@ def model_training_process_entry(
                 device_ids=local_ids,
                 output_device=0,
             )
+        producer_depth = payload.get("producer_queue_depth")
+        performance_settings = configuration.get("performance", {})
+        resource_interval = float(
+            performance_settings.get(
+                "resource_sample_interval_seconds",
+                0.75,
+            )
+        )
+
+        def rebuild_loaders(current_batch: int) -> Tuple[Any, Any, int]:
+            total = current_batch * gpu_count
+            loaders = build_data_loaders(
+                records,
+                configuration,
+                total,
+                device.type == "cuda",
+                _required_multiple(module),
+                difficulty_manifest=difficulty_manifest,
+                current_round=current_round,
+                samples_per_epoch=samples_per_epoch,
+            )
+            return loaders[0], loaders[1], total
+
+        training_loader, validation_loader, total_batch = rebuild_loaders(
+            batch_per_gpu
+        )
         process_log(
             message_queue,
-            f"{network.display_name}: {len(records)} images, "
-            f"patch {configuration['training']['patch_size']}, "
-            f"base channels {configuration['training']['base_channels']}, "
-            f"Batch {batch_per_gpu}/GPU ({total_batch} total).",
+            f"{display_name}: {len(records)} images; fair budget "
+            f"{samples_per_candidate} samples ({samples_per_epoch}/epoch), "
+            f"cumulative target {target_samples_seen}; "
+            f"patch {configuration['training']['patch_size']}; "
+            f"base channels {configuration['training']['base_channels']}; "
+            f"batch {batch_per_gpu}/GPU ({total_batch} total).",
         )
         last_metrics: Dict[str, float] = {}
         last_hard_samples: List[Dict[str, Any]] = []
         last_peak = float("nan")
         last_peak_per_gpu: Dict[str, float] = {}
+        last_performance: Dict[str, Any] = {}
+        batch_settings = configuration["adaptive"]["dynamic_batch"]
+
         for local_epoch in range(1, epochs + 1):
             if stop_event.is_set():
                 reason = "stopped"
                 break
-            epoch_start = time.time()
+            epoch_start = time.perf_counter()
             state["epoch"] += 1
             safe_queue_put(
                 message_queue,
                 (
                     "info",
                     {
-                        "training": (
-                            f"{network.display_name}: Epoch "
-                            f"{state['epoch']}"
-                        ),
-                        "current_model": network.display_name,
+                        "training": display_name,
+                        "current_model": display_name,
                         "current_epoch": state["epoch"],
                     },
                 ),
             )
             if local_ids:
                 _reset_peak_memory(torch, local_ids)
-            train_loss = _train_epoch(
+            sampler = ResourceSampler(
+                gpu_ids,
+                resource_interval,
+                producer_depth,
+            )
+            if bool(performance_settings.get("enabled", True)):
+                sampler.start()
+            (
+                train_loss,
+                train_profile,
+                epoch_samples,
+                epoch_steps,
+            ) = _train_epoch(
                 torch,
                 active_model,
                 model,
@@ -743,6 +1012,7 @@ def model_training_process_entry(
                 stop_event,
             )
             if stop_event.is_set():
+                sampler.stop()
                 reason = "stopped"
                 break
             (
@@ -750,6 +1020,7 @@ def model_training_process_entry(
                 metrics,
                 preview,
                 hard_samples,
+                validation_time,
             ) = _validate(
                 torch,
                 active_model,
@@ -762,18 +1033,30 @@ def model_training_process_entry(
                 configuration,
                 stop_event,
             )
+            resource_profile = sampler.stop()
             if local_ids:
                 torch.cuda.synchronize(device)
                 last_peak, last_peak_per_gpu = _peak_vram(
                     torch,
                     local_ids,
                 )
+            last_performance = _performance_record(
+                train_profile,
+                resource_profile,
+                validation_time,
+                last_peak,
+            )
             scheduler.step(validation_loss)
             hyperparameters["learning_rate"] = float(
                 optimizer.param_groups[0]["lr"]
             )
             hyperparameters["weight_decay"] = float(
                 optimizer.param_groups[0].get("weight_decay", 0.0)
+            )
+            state["samples_seen"] += int(epoch_samples)
+            state["optimizer_steps"] += int(epoch_steps)
+            state["training_time_seconds"] += float(
+                last_performance.get("train_time", 0.0)
             )
             state["last_validation"] = validation_loss
             state["history"]["train"].append(train_loss)
@@ -787,6 +1070,41 @@ def model_training_process_entry(
                 "mask_dice",
             ):
                 state["history"][key].append(float(metrics[key]))
+            state["history"]["samples_seen"].append(state["samples_seen"])
+            state["history"]["optimizer_steps"].append(
+                state["optimizer_steps"]
+            )
+            state["history"]["batch_per_gpu"].append(batch_per_gpu)
+            state["history"]["samples_per_second"].append(
+                float(last_performance.get("samples_per_second", np.nan))
+            )
+            state["history"]["gpu_utilization"].append(
+                float(last_performance.get("gpu_utilization_mean", np.nan))
+            )
+            state["history"]["vram_peak"].append(
+                float(
+                    last_performance.get(
+                        "effective_vram_peak_percent",
+                        np.nan,
+                    )
+                )
+            )
+
+            observed_vram = float(
+                last_performance.get(
+                    "effective_vram_peak_percent",
+                    np.nan,
+                )
+            )
+            next_batch, next_batch_state, batch_reason = (
+                observe_vram_and_adjust(
+                    state.get("batch_control_state", {}),
+                    batch_per_gpu,
+                    observed_vram,
+                    batch_settings,
+                )
+            )
+            state["batch_control_state"] = next_batch_state
             checkpoint = _checkpoint_payload(
                 network,
                 loss_record,
@@ -803,6 +1121,7 @@ def model_training_process_entry(
                 len(records),
                 dataset_hash,
                 torch,
+                candidate_name,
             )
             if bool(configuration["application"]["checkpoint_every_epoch"]):
                 _save_checkpoint(torch, checkpoint, paths["latest"])
@@ -811,6 +1130,7 @@ def model_training_process_entry(
                 checkpoint["best_validation"] = validation_loss
                 _save_checkpoint(torch, checkpoint, paths["best"])
                 _save_checkpoint(torch, checkpoint, paths["latest"])
+
             save_preview = bool(
                 configuration["preview"]["save_validation_preview"]
             )
@@ -847,13 +1167,13 @@ def model_training_process_entry(
                     except Exception as exc:
                         process_log(
                             message_queue,
-                            "Real-data preview is unavailable; using "
-                            f"the validation sample instead: {exc}",
+                            "Real-data preview is unavailable; using the "
+                            f"validation sample instead: {exc}",
                         )
                 preview_path = next_preview_path(
                     output_paths["previews"],
                     preview_kind,
-                    network.name,
+                    candidate_name,
                     state["epoch"],
                     preview_source,
                 )
@@ -868,11 +1188,14 @@ def model_training_process_entry(
                     preview_source,
                 )
                 safe_queue_put(message_queue, ("preview", preview_path))
-            elapsed = time.time() - epoch_start
+
+            elapsed = time.perf_counter() - epoch_start
             record = {
                 "time": datetime.now().isoformat(timespec="seconds"),
                 "round": current_round,
                 "task": task,
+                "candidate_id": candidate_name,
+                "candidate_display_name": display_name,
                 "network": network.name,
                 "network_display_name": network.display_name,
                 "loss": loss_record.name,
@@ -887,25 +1210,42 @@ def model_training_process_entry(
                     configuration["training"]["base_channels"]
                 ),
                 "batch_per_gpu": batch_per_gpu,
+                "next_batch_per_gpu": next_batch,
+                "batch_adjustment_reason": batch_reason,
                 "gpu_count": gpu_count,
                 "total_batch": total_batch,
                 "peak_vram_percent": last_peak,
+                "samples_per_epoch_target": samples_per_epoch,
+                "samples_per_candidate_target": samples_per_candidate,
+                "samples_seen_before_round": samples_seen_before,
+                "target_samples_seen": target_samples_seen,
+                "samples_seen_epoch": epoch_samples,
+                "samples_seen_total": state["samples_seen"],
+                "optimizer_steps_epoch": epoch_steps,
+                "optimizer_steps_total": state["optimizer_steps"],
                 "train_loss": train_loss,
                 "validation_loss": validation_loss,
                 "hyperparameters": hyperparameters,
+                "performance": last_performance,
+                "epoch_wall_time": elapsed,
+                **last_performance,
                 **metrics,
             }
             append_jsonl(paths["history"], record)
             append_training_overview(output_paths, record)
             process_log(
                 message_queue,
-                f"{network.display_name} Epoch {state['epoch']}: "
-                f"train={train_loss:.6f}, val={validation_loss:.6f}, "
-                f"PSNR={metrics['psnr']:.3f}, "
-                f"SSIM={metrics['ssim']:.4f}, "
-                f"VRAM peak={last_peak:.1f}%, time={elapsed:.1f}s.",
+                f"{display_name} epoch {state['epoch']}: "
+                f"samples={epoch_samples}, train={train_loss:.6f}, "
+                f"val={validation_loss:.6f}, "
+                f"GPU={last_performance.get('gpu_utilization_mean', np.nan):.1f}%, "
+                f"VRAM={observed_vram:.1f}%, "
+                f"batch={batch_per_gpu}/GPU -> {next_batch}/GPU "
+                f"({batch_reason}), time={elapsed:.1f}s.",
             )
             epoch_payload = {
+                "candidate_id": candidate_name,
+                "candidate_display_name": display_name,
                 "network": network.name,
                 "display_name": network.display_name,
                 "loss": loss_record.name,
@@ -919,45 +1259,72 @@ def model_training_process_entry(
                 "mae": metrics["mae"],
                 "mask_dice": metrics["mask_dice"],
                 "batch_per_gpu": batch_per_gpu,
+                "next_batch_per_gpu": next_batch,
+                "batch_adjustment_reason": batch_reason,
+                "batch_control_state": next_batch_state,
                 "peak_vram_percent": last_peak,
                 "peak_vram_per_gpu": last_peak_per_gpu,
                 "patch_size": int(configuration["training"]["patch_size"]),
                 "base_channels": int(
                     configuration["training"]["base_channels"]
                 ),
-                "hyperparameters": copy_dict(hyperparameters),
+                "samples_seen_epoch": epoch_samples,
+                "samples_seen_total": state["samples_seen"],
+                "optimizer_steps_epoch": epoch_steps,
+                "optimizer_steps_total": state["optimizer_steps"],
+                "samples_per_candidate_target": samples_per_candidate,
+                "samples_seen_before_round": samples_seen_before,
+                "target_samples_seen": target_samples_seen,
+                "performance": last_performance,
+                "hyperparameters": _copy_dict(hyperparameters),
                 "history": state["history"],
                 "hard_samples": hard_samples,
             }
             safe_queue_put(message_queue, ("epoch", epoch_payload))
             last_metrics = metrics
             last_hard_samples = hard_samples
-        _save_checkpoint(
+
+            if next_batch != batch_per_gpu and local_epoch < epochs:
+                process_log(
+                    message_queue,
+                    f"{display_name}: rebuilding DataLoaders for the "
+                    f"conservative batch change {batch_per_gpu} -> "
+                    f"{next_batch}/GPU.",
+                )
+                _shutdown_loader(training_loader)
+                _shutdown_loader(validation_loader)
+                batch_per_gpu = next_batch
+                current_batch_for_exit = batch_per_gpu
+                training_loader, validation_loader, total_batch = (
+                    rebuild_loaders(batch_per_gpu)
+                )
+
+        final_checkpoint = _checkpoint_payload(
+            network,
+            loss_record,
+            task,
+            model,
+            optimizer,
+            scheduler,
+            scaler,
+            state,
+            configuration,
+            batch_per_gpu,
+            hyperparameters,
+            round_context,
+            len(records),
+            dataset_hash,
             torch,
-            _checkpoint_payload(
-                network,
-                loss_record,
-                task,
-                model,
-                optimizer,
-                scheduler,
-                scaler,
-                state,
-                configuration,
-                batch_per_gpu,
-                hyperparameters,
-                round_context,
-                len(records),
-                dataset_hash,
-                torch,
-            ),
-            paths["latest"],
+            candidate_name,
         )
+        _save_checkpoint(torch, final_checkpoint, paths["latest"])
         safe_queue_put(
             message_queue,
             (
                 "result",
                 {
+                    "candidate_id": candidate_name,
+                    "candidate_display_name": display_name,
                     "network": network.name,
                     "display_name": network.display_name,
                     "loss": loss_record.name,
@@ -966,21 +1333,28 @@ def model_training_process_entry(
                     "validation_loss": state["last_validation"],
                     "best_validation": state["best_validation"],
                     "batch_per_gpu": batch_per_gpu,
+                    "batch_control_state": state["batch_control_state"],
                     "peak_vram_percent": last_peak,
                     "peak_vram_per_gpu": last_peak_per_gpu,
-                    "patch_size": int(
-                        configuration["training"]["patch_size"]
-                    ),
+                    "patch_size": int(configuration["training"]["patch_size"]),
                     "base_channels": int(
                         configuration["training"]["base_channels"]
                     ),
-                    "hyperparameters": copy_dict(hyperparameters),
+                    "samples_seen_total": state["samples_seen"],
+                    "optimizer_steps_total": state["optimizer_steps"],
+                    "samples_per_candidate_target": samples_per_candidate,
+                "samples_seen_before_round": samples_seen_before,
+                "target_samples_seen": target_samples_seen,
+                    "performance": last_performance,
+                    "hyperparameters": _copy_dict(hyperparameters),
                     "history": state["history"],
                     "hard_samples": last_hard_samples,
                     **last_metrics,
                 },
             ),
         )
+        _shutdown_loader(training_loader)
+        _shutdown_loader(validation_loader)
     except BaseException as exc:
         reason = _failure_reason(exc)
         safe_queue_put(
@@ -988,7 +1362,9 @@ def model_training_process_entry(
             (
                 "worker_error",
                 {
+                    "candidate_id": candidate_name,
                     "network": network.name,
+                    "loss": loss_record.name,
                     "reason": reason,
                     "message": f"{type(exc).__name__}: {exc}",
                     "traceback": traceback.format_exc(),
@@ -1001,14 +1377,11 @@ def model_training_process_entry(
             (
                 "worker_exit",
                 {
+                    "candidate_id": candidate_name,
                     "network": network.name,
+                    "loss": loss_record.name,
                     "reason": reason,
-                    "batch_per_gpu": int(payload.get("batch_per_gpu", 1)),
+                    "batch_per_gpu": current_batch_for_exit,
                 },
             ),
         )
-
-
-def copy_dict(values: Dict[str, Any]) -> Dict[str, Any]:
-    """Return a primitive dictionary safe for multiprocessing queues."""
-    return {str(key): value for key, value in values.items()}

@@ -1,4 +1,4 @@
-"""Default configuration for version 06."""
+"""Default configuration for AIR Suite v1.3.1."""
 
 from __future__ import annotations
 
@@ -25,8 +25,10 @@ def default_configuration() -> Dict[str, Any]:
             "use_amp": True,
             "allow_tf32": True,
             "batch_per_gpu": 4,
-            "num_workers": 0,
-            "num_workers_windows": 0,
+            "num_workers": 8,
+            "num_workers_windows": 4,
+            "persistent_workers": True,
+            "prefetch_factor": 4,
             "pin_memory": True,
             "gradient_clip": 1.0,
             "auto_batch": {
@@ -102,10 +104,19 @@ def default_configuration() -> Dict[str, Any]:
                 "enabled": True,
                 "target_vram_low_percent": 62.0,
                 "target_vram_high_percent": 90.0,
-                "increase_factor": 1.25,
-                "decrease_factor": 0.75,
+                "required_measurements": 3,
+                "measurement_window": 4,
+                "increase_percent_per_epoch": 10.0,
+                "decrease_percent_per_epoch": 10.0,
                 "minimum_per_gpu": 1,
                 "maximum_per_gpu": 128,
+            },
+            "training_budget": {
+                "mode": "equal_samples",
+                "samples_per_candidate": 0,
+                "dataset_multiplier": 1.0,
+                "minimum_samples_per_candidate": 0,
+                "maximum_samples_per_candidate": 0,
             },
             "patch_curriculum": {
                 "enabled": True,
@@ -125,7 +136,7 @@ def default_configuration() -> Dict[str, Any]:
                 ],
             },
             "network_tournament": {
-                "mode": "top_k",
+                "mode": "all",
                 "warmup_rounds": 2,
                 "top_k": 3,
                 "minimum_networks": 1,
@@ -182,6 +193,12 @@ def default_configuration() -> Dict[str, Any]:
             "ssim_window": 11,
             "data_range": 1.0,
         },
+        "performance": {
+            "enabled": True,
+            "resource_sample_interval_seconds": 0.75,
+            "cuda_timing_sample_every_batches": 10,
+            "log_detailed_epoch_metrics": True,
+        },
         "preview": {
             "save_validation_preview": True,
             "maximum_height": 560,
@@ -198,6 +215,7 @@ def default_configuration() -> Dict[str, Any]:
             "confidence_error_percentile": 99.0,
         },
         "generator": {
+            "num_workers_gen": 4,
             "queue_size": 8,
             "wait_seconds": 0.25,
             "join_timeout_seconds": 12.0,

@@ -31,8 +31,8 @@ def main() -> None:
     )
 
     configuration = load_configuration(default_parameter_file())
-    if configuration["application"]["version"] != "1.2.0":
-        raise RuntimeError("Version 1.2.0 configuration was not loaded.")
+    if configuration["application"]["version"] != "1.3.0":
+        raise RuntimeError("Version 1.3.0 configuration was not loaded.")
 
     temporary = tempfile.mkdtemp(prefix="air_trainer_v06_features_")
     try:

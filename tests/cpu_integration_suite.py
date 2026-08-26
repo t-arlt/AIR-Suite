@@ -1,4 +1,4 @@
-"""Deterministic CPU integration suite for all version-06 data modes."""
+"""Deterministic CPU integration suite for all AIR data modes."""
 
 from __future__ import annotations
 
@@ -41,6 +41,8 @@ def _base_configuration() -> Dict[str, Any]:
     configuration["hardware"]["batch_per_gpu"] = 1
     configuration["hardware"]["num_workers"] = 0
     configuration["hardware"]["num_workers_windows"] = 0
+    configuration["generator"]["num_workers_gen"] = 2
+    configuration["generator"]["queue_size"] = 2
     configuration["training"]["base_channels"] = 2
     configuration["training"]["patch_size"] = 32
     configuration["training"]["epochs_per_round"] = 1
@@ -178,7 +180,7 @@ def main() -> None:
                 "generator": (
                     generator_record.to_dict() if generate else None
                 ),
-                "loss": loss.to_dict(),
+                "losses": [loss.to_dict()],
                 "networks": [network.to_dict()],
                 "configuration": configuration,
             }

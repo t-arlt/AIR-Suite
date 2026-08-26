@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import time
 from typing import Any, Dict, Sequence, Tuple
 
 import numpy as np
@@ -109,6 +110,7 @@ class RestorationDataset(Dataset):
         return np.asarray(rotated, dtype=np.float32)
 
     def __getitem__(self, index: int) -> Dict[str, Any]:
+        transform_started = time.perf_counter()
         record = self.records[index]
         reinterpret = bool(
             self.configuration["training"].get(
@@ -167,6 +169,9 @@ class RestorationDataset(Dataset):
             "mask": torch.from_numpy(mask.copy()).unsqueeze(0),
             "id": record.identifier,
             "metadata": load_json_dict(record.json_path),
+            "cpu_transform_seconds": (
+                time.perf_counter() - transform_started
+            ),
         }
 
 
@@ -204,4 +209,10 @@ def collate_samples(batch: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         "mask": _pad_tensor_list([item["mask"] for item in valid], 0.0),
         "id": [item["id"] for item in valid],
         "metadata": [item["metadata"] for item in valid],
+        "cpu_transform_seconds": float(
+            sum(
+                float(item.get("cpu_transform_seconds", 0.0))
+                for item in valid
+            )
+        ),
     }

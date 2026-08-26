@@ -38,15 +38,25 @@ def main() -> None:
         raise RuntimeError("Not all three data modes are listed.")
     if not app.real_entry.winfo_exists():
         raise RuntimeError("The real-data preview input is missing.")
-    if not app.loss_combo.winfo_exists() or not app.loss_var.get():
-        raise RuntimeError("The single-choice loss selector is missing.")
+    if not app.loss_checkbuttons or not app._selected_losses():
+        raise RuntimeError("The multi-choice loss selector is missing.")
     columns = (
         int(app.network_box.grid_info()["column"]),
         int(app.loss_box.grid_info()["column"]),
         int(app.gpu_box.grid_info()["column"]),
     )
-    if int(app.loss_combo.cget("width")) < 40:
-        raise RuntimeError("The loss selector is still too narrow.")
+    if len(app.loss_checkbuttons) < 2:
+        raise RuntimeError("Too few task-compatible loss choices are shown.")
+    for variable in app.loss_vars.values():
+        variable.set(True)
+    if len(app._selected_losses()) < 2:
+        raise RuntimeError("Multiple loss functions cannot be selected.")
+    notebook_tabs = [
+        app.parameter_notebook.tab(tab_id, "text")
+        for tab_id in app.parameter_notebook.tabs()
+    ]
+    if notebook_tabs != ["Network training", "Hardware", "Autonomous"]:
+        raise RuntimeError("The three parameter-history tabs are missing.")
     if columns != (0, 1, 2):
         raise RuntimeError(
             "CNN, loss and GPU selection are not ordered left-to-right."
@@ -63,7 +73,10 @@ def main() -> None:
     )
     required_categories = {
         "Autonomous strategy · Dynamic schedule",
+        "Autonomous strategy · Dynamic batch size",
+        "Autonomous strategy · Training budget",
         "Autonomous strategy · Hyperparameter search",
+        "Performance profiling",
         "CT motion generator · Image parameters",
         "CT motion generator · Motion parameters",
         "CT motion generator · Phantom parameters",

@@ -13,6 +13,7 @@ SECTION_LABELS = {
     "adaptive": "Autonomous training strategy",
     "loss": "Loss functions",
     "metrics": "Quality metrics",
+    "performance": "Performance profiling",
     "preview": "Network output and preview",
     "generator": "Producer and generators",
     "gui": "User interface",
@@ -55,6 +56,28 @@ FIELD_SCHEMA: Dict[PathTuple, Dict[str, Any]] = {
     ("hardware", "batch_per_gpu"): {
         "label": "Fallback batch per GPU",
         "minimum": 1,
+    },
+    ("hardware", "num_workers"): {
+        "label": "DataLoader workers (Linux/other)",
+        "description": "Default number of parallel data-loading processes.",
+        "minimum": 0,
+        "maximum": 64,
+    },
+    ("hardware", "num_workers_windows"): {
+        "label": "DataLoader workers (Windows)",
+        "description": "Parallel data-loading processes used on Windows.",
+        "minimum": 0,
+        "maximum": 32,
+    },
+    ("hardware", "persistent_workers"): {
+        "label": "Keep DataLoader workers alive",
+        "description": "Avoids repeated worker startup between epochs.",
+    },
+    ("hardware", "prefetch_factor"): {
+        "label": "DataLoader prefetch factor",
+        "description": "Batches queued per DataLoader worker.",
+        "minimum": 1,
+        "maximum": 16,
     },
     ("hardware", "gradient_clip"): {
         "label": "Gradient clipping norm",
@@ -168,6 +191,54 @@ FIELD_SCHEMA: Dict[PathTuple, Dict[str, Any]] = {
         "label": "Upper VRAM target [%]",
         "minimum": 1.0,
         "maximum": 100.0,
+    },
+    ("adaptive", "dynamic_batch", "required_measurements"): {
+        "label": "Confirmed VRAM measurements",
+        "description": (
+            "Consecutive out-of-band epochs required before batch adjustment."
+        ),
+        "minimum": 2,
+        "maximum": 20,
+    },
+    ("adaptive", "dynamic_batch", "measurement_window"): {
+        "label": "VRAM measurement window",
+        "minimum": 2,
+        "maximum": 50,
+    },
+    ("adaptive", "dynamic_batch", "increase_percent_per_epoch"): {
+        "label": "Batch increase per epoch [%]",
+        "minimum": 0.0,
+        "maximum": 100.0,
+    },
+    ("adaptive", "dynamic_batch", "decrease_percent_per_epoch"): {
+        "label": "Batch decrease per epoch [%]",
+        "minimum": 0.0,
+        "maximum": 100.0,
+    },
+    ("adaptive", "training_budget", "mode"): {
+        "label": "Fair training budget",
+        "choices": ["equal_samples"],
+        "description": (
+            "All CNN/loss candidates process the same number of samples."
+        ),
+    },
+    ("adaptive", "training_budget", "samples_per_candidate"): {
+        "label": "Samples per CNN/loss candidate",
+        "description": "Use 0 to derive the budget from the dataset and epochs.",
+        "minimum": 0,
+    },
+    ("adaptive", "training_budget", "dataset_multiplier"): {
+        "label": "Dataset budget multiplier",
+        "minimum": 0.01,
+        "maximum": 100.0,
+    },
+    ("adaptive", "training_budget", "minimum_samples_per_candidate"): {
+        "label": "Minimum samples per candidate",
+        "minimum": 0,
+    },
+    ("adaptive", "training_budget", "maximum_samples_per_candidate"): {
+        "label": "Maximum samples per candidate",
+        "minimum": 0,
     },
     ("adaptive", "patch_curriculum", "enabled"): {
         "label": "Enable patch-size curriculum",
@@ -604,6 +675,33 @@ FIELD_SCHEMA: Dict[PathTuple, Dict[str, Any]] = {
         "label": "GT-mask contrast percentile",
         "minimum": 0.0,
         "maximum": 100.0,
+    },
+    ("generator", "num_workers_gen"): {
+        "label": "CPU generator workers",
+        "description": (
+            "Independent CPU processes generating training series in parallel."
+        ),
+        "minimum": 1,
+        "maximum": 64,
+    },
+    ("performance", "enabled"): {
+        "label": "Enable detailed performance profiling",
+    },
+    ("performance", "resource_sample_interval_seconds"): {
+        "label": "Hardware sampling interval [s]",
+        "minimum": 0.2,
+        "maximum": 30.0,
+    },
+    ("performance", "cuda_timing_sample_every_batches"): {
+        "label": "CUDA timing sample interval [batches]",
+        "description": (
+            "Profiles representative batches without synchronizing every step."
+        ),
+        "minimum": 1,
+        "maximum": 1000,
+    },
+    ("performance", "log_detailed_epoch_metrics"): {
+        "label": "Write detailed epoch-performance metrics",
     },
 }
 

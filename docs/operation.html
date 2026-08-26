@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
-  <title>How to operate AIR Trainer · AIR Suite v1.2.0</title>
+  <title>How to operate AIR Trainer · AIR Suite v1.3.1</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="docs.js"></script>
 </head>
@@ -14,16 +14,20 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
-        <strong>AIR Suite v1.2.0</strong>
+        <strong>AIR Suite v1.3.1</strong>
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
+    <div class="author-block">
+      <strong>Tobias Arlt</strong>
+      <span>Helmholtz-Zentrum Berlin</span>
+    </div>
     <nav>
       <span class="nav-section">AIR Suite</span>
       <a class="nav-link " href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
-      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <span class="nav-section">AIR Trainer v1.3.1</span>
       <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link active" href="operation.html">Trainer operation</a>
       <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
@@ -45,14 +49,14 @@
       <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
       <a class="nav-link " href="changelog.html">Changelog</a>
     </nav>
-  </aside>
+</aside>
   <main class="content">
     <header class="page-header">
       <div>
         <p class="eyebrow">AIR Trainer documentation</p>
         <h1>How to operate AIR Trainer</h1>
         <p class="lead">A task-oriented GUI workflow from data selection through controlled stopping and resumption.</p>
-        <div class="badges"><span class="badge">GUI workflow</span></div>
+        <div class="badges"><span class="badge">GUI workflow</span><span class="badge">Three data modes</span><span class="badge">Safe resume</span></div>
       </div>
     </header>
     
@@ -81,8 +85,8 @@
 <h2>4. Select generator, CNNs, loss and GPUs</h2>
 <ol class="compact">
   <li><strong>Generator:</strong> available only for a generation mode and filtered by task.</li>
-  <li><strong>CNN selection:</strong> select one or more networks. Each network is trained and ranked independently.</li>
-  <li><strong>Loss:</strong> exactly one compatible loss function is active for the run.</li>
+  <li><strong>CNN selection:</strong> select one or more networks.</li>
+  <li><strong>Loss selection:</strong> select one or more compatible losses. AIR Trainer creates one independent candidate for every selected CNN/loss combination.</li>
   <li><strong>GPU selection:</strong> select one or more physical GPUs. No selection means CPU mode.</li>
 </ol>
 <p>See the comparison pages for <a href="networks.html">networks</a>, <a href="generators.html">generators</a> and <a href="losses.html">losses</a>.</p>
@@ -95,10 +99,17 @@
 <ul class="compact">
   <li><strong>Start training</strong> launches a controller process and task-specific workers.</li>
   <li>The status cards report round, phase, elapsed runtime, dataset size, active CNN/epoch and best CNN/epoch.</li>
-  <li>Validation loss and adaptive hyperparameters are plotted over natural-number epochs.</li>
+  <li>Validation loss is plotted per CNN/loss candidate.</li>
+  <li>Three switchable parameter tabs show network-training, hardware and autonomous-strategy histories.</li>
   <li>GPU and VRAM plots show one curve for each selected physical GPU; CPU and RAM are shown separately.</li>
   <li><strong>Controlled stop</strong> requests a safe stop, saves available state and terminates child processes.</li>
 </ul>
+
+
+<h2>Fair samples and performance-oriented training</h2>
+<p>Version 1.3.0 does not use raw epoch count as the primary comparison budget. Each selected CNN/loss candidate is assigned a cumulative target for processed training samples. Candidates that previously processed fewer samples receive a catch-up budget, while all candidates continue from compatible checkpoints independently.</p>
+<p>Batch size is excluded from the scientific hyperparameter search. An isolated probe calibrates a safe upper limit for the selected GPU set, architecture, loss, patch size, network width and AMP mode. During training, several consecutive VRAM measurements must fall below or above the configured target band before the batch changes. Confirmed changes proceed conservatively in 10% steps per epoch until VRAM returns to the target band.</p>
+<div class="callout"><strong>Performance interpretation.</strong> A low GPU percentage is not sufficient to diagnose the bottleneck. Use <code>training_overview.csv</code> to compare data-loading, CPU-transform, H2D, forward, backward, optimizer, validation and idle/wait time together with GPU/VRAM, CPU/RAM and queue-depth measurements.</div>
 
 <h2>Interactive elements</h2>
 <table><thead><tr><th>Element</th><th>Action</th></tr></thead><tbody>
@@ -111,7 +122,7 @@
 <h2>Resume behavior</h2>
 <p>Checkpoints and controller state are loaded from the task output directory. Compatible CNN weights, optimizer state, scheduler state, epoch history and adaptive state are resumed. A changed CNN architecture, base-channel width or incompatible task may require a new output directory.</p>
 
-    <footer><strong>AIR Suite</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+    <footer><strong>AIR Suite v1.3.1</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
   </main>
 </body>
 </html>

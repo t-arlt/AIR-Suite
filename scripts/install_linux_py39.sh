@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# AIR Suite v1.2.0 reference-environment installer for Linux.
+# AIR Suite v1.3.1 reference-environment installer for Linux.
 # Usage:
 #   ./install_linux_py39.sh [auto|cpu|cu118] [environment_name]
 
@@ -49,7 +49,7 @@ fi
 URL="https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-${ARCH}.sh"
 
 printf '\n%s\n' "==============================================================="
-printf '%s\n' "AIR Suite v1.2.0 - Python 3.9 reference environment"
+printf '%s\n' "AIR Suite v1.3.1 - Python 3.9 reference environment"
 printf '%-14s %s\n' "Environment:" "${ENV_NAME}"
 printf '%-14s %s\n' "PyTorch:" "${TARGET}"
 printf '%s\n\n' "==============================================================="

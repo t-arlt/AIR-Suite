@@ -59,10 +59,12 @@ from air_trainer.core.system_metrics import (
     collect_system_metrics,
 )
 from air_core.gui.graphs import (
-    HyperparameterGraph,
+    AutonomousParameterGraph,
+    HardwareParameterGraph,
     LossGraph,
     MetricGraph,
     MultiMetricGraph,
+    NetworkTrainingParameterGraph,
 )
 from air_trainer.gui.settings import SettingsDialog
 from air_core.gui.style import apply_ttk_theme
@@ -153,7 +155,6 @@ class TrainingApp:
             value=DATA_MODE_LABELS[default_mode]
         )
         self.generator_var = tk.StringVar(value="")
-        self.loss_var = tk.StringVar(value="")
         self.status_var = tk.StringVar(value="Ready")
         self.cycle_var = tk.StringVar(value="–")
         self.phase_var = tk.StringVar(value="Ready")
@@ -166,6 +167,8 @@ class TrainingApp:
         )
         self.network_vars: Dict[str, Any] = {}
         self.network_checkbuttons: List[Any] = []
+        self.loss_vars: Dict[str, Any] = {}
+        self.loss_checkbuttons: List[Any] = []
         self.control_widgets: List[Any] = []
 
         self._build_widgets()
@@ -406,36 +409,29 @@ class TrainingApp:
 
         self.loss_box = ttk.LabelFrame(
             selection_row,
-            text="Loss function",
+            text="Loss selection · benchmark one or more",
             padding=(6, 3),
         )
         self.loss_box.grid(row=0, column=1, sticky="nsew", padx=(0, 5))
-        self.loss_combo = ttk.Combobox(
-            self.loss_box,
-            textvariable=self.loss_var,
-            state="readonly",
-            width=44,
-        )
-        self.loss_combo.grid(row=0, column=0, sticky="ew")
         self.loss_box.columnconfigure(0, weight=1)
-        self.loss_description = ttk.Label(
+        self.loss_box.columnconfigure(1, weight=1)
+        self.loss_hint = ttk.Label(
             self.loss_box,
-            text="Select one task-compatible objective.",
+            text=(
+                "Each selected CNN is trained once with every selected "
+                "task-compatible loss."
+            ),
             style="InfoName.TLabel",
-            wraplength=360,
+            wraplength=420,
             justify="left",
         )
-        self.loss_description.grid(
-            row=1,
+        self.loss_hint.grid(
+            row=99,
             column=0,
+            columnspan=2,
             sticky="w",
             pady=(4, 0),
         )
-        self.loss_combo.bind(
-            "<<ComboboxSelected>>",
-            self._loss_changed,
-        )
-        self.control_widgets.append(self.loss_combo)
 
         self.gpu_box = ttk.LabelFrame(
             selection_row,
@@ -591,7 +587,17 @@ class TrainingApp:
         )
         ranking_frame.rowconfigure(0, weight=1)
         ranking_frame.columnconfigure(0, weight=1)
-        columns = ("rank", "model", "epoch", "val", "psnr", "ssim", "batch")
+        columns = (
+            "rank",
+            "model",
+            "loss",
+            "epoch",
+            "val",
+            "psnr",
+            "ssim",
+            "samples",
+            "batch",
+        )
         self.model_tree = ttk.Treeview(
             ranking_frame,
             columns=columns,
@@ -601,20 +607,24 @@ class TrainingApp:
         headings = {
             "rank": "#",
             "model": "CNN",
+            "loss": "Loss",
             "epoch": "Epoch",
             "val": "Val Loss",
             "psnr": "PSNR",
             "ssim": "SSIM",
+            "samples": "Samples",
             "batch": "Batch/GPU",
         }
         widths = {
             "rank": 32,
-            "model": 145,
-            "epoch": 55,
-            "val": 78,
-            "psnr": 58,
-            "ssim": 58,
-            "batch": 70,
+            "model": 130,
+            "loss": 135,
+            "epoch": 52,
+            "val": 74,
+            "psnr": 54,
+            "ssim": 54,
+            "samples": 76,
+            "batch": 68,
         }
         for column in columns:
             self.model_tree.heading(column, text=headings[column])
@@ -624,6 +634,13 @@ class TrainingApp:
                 anchor="w" if column == "model" else "center",
             )
         self.model_tree.grid(row=0, column=0, sticky="nsew")
+        model_scroll = ttk.Scrollbar(
+            ranking_frame,
+            orient="horizontal",
+            command=self.model_tree.xview,
+        )
+        model_scroll.grid(row=1, column=0, sticky="ew")
+        self.model_tree.configure(xscrollcommand=model_scroll.set)
         ranking_frame.grid(
             row=0,
             column=0,
@@ -644,19 +661,63 @@ class TrainingApp:
             pady=(0, 4),
         )
 
-        hyper_frame = ttk.LabelFrame(
+        parameter_frame = ttk.LabelFrame(
             right,
-            text="Adaptive hyperparameters",
+            text="Training and adaptive parameters",
             padding=4,
         )
-        hyper_frame.rowconfigure(0, weight=1)
-        hyper_frame.columnconfigure(0, weight=1)
-        self.hyperparameter_graph = HyperparameterGraph(
-            hyper_frame,
+        parameter_frame.rowconfigure(0, weight=1)
+        parameter_frame.columnconfigure(0, weight=1)
+        self.parameter_notebook = ttk.Notebook(parameter_frame)
+        self.parameter_notebook.grid(row=0, column=0, sticky="nsew")
+
+        network_tab = ttk.Frame(
+            self.parameter_notebook,
+            style="Inner.TFrame",
+        )
+        hardware_tab = ttk.Frame(
+            self.parameter_notebook,
+            style="Inner.TFrame",
+        )
+        autonomous_tab = ttk.Frame(
+            self.parameter_notebook,
+            style="Inner.TFrame",
+        )
+        for tab in (network_tab, hardware_tab, autonomous_tab):
+            tab.rowconfigure(0, weight=1)
+            tab.columnconfigure(0, weight=1)
+        self.parameter_notebook.add(network_tab, text="Network training")
+        self.parameter_notebook.add(hardware_tab, text="Hardware")
+        self.parameter_notebook.add(autonomous_tab, text="Autonomous")
+
+        self.network_parameter_graph = NetworkTrainingParameterGraph(
+            network_tab,
             self.configuration,
         )
-        self.hyperparameter_graph.grid(row=0, column=0, sticky="nsew")
-        hyper_frame.grid(row=2, column=0, sticky="nsew")
+        self.network_parameter_graph.grid(
+            row=0,
+            column=0,
+            sticky="nsew",
+        )
+        self.hardware_parameter_graph = HardwareParameterGraph(
+            hardware_tab,
+            self.configuration,
+        )
+        self.hardware_parameter_graph.grid(
+            row=0,
+            column=0,
+            sticky="nsew",
+        )
+        self.autonomous_parameter_graph = AutonomousParameterGraph(
+            autonomous_tab,
+            self.configuration,
+        )
+        self.autonomous_parameter_graph.grid(
+            row=0,
+            column=0,
+            sticky="nsew",
+        )
+        parameter_frame.grid(row=2, column=0, sticky="nsew")
 
         metrics_frame = ttk.LabelFrame(
             container,
@@ -796,17 +857,6 @@ class TrainingApp:
     def _data_mode_changed(self, _event: Any = None) -> None:
         self._refresh_task_plugins()
 
-    def _loss_changed(self, _event: Any = None) -> None:
-        """Refresh the short description of the selected loss."""
-        record = self._loss_by_label(self.loss_var.get())
-        self.loss_description.configure(
-            text=(
-                record.description
-                if record is not None
-                else "Select one task-compatible objective."
-            )
-        )
-
     def _refresh_task_plugins(self) -> None:
         task = self._selected_task()
         data_mode = self._selected_data_mode()
@@ -830,31 +880,46 @@ class TrainingApp:
         self.dataset_entry.configure(state=dataset_state)
         self.dataset_button.configure(state=dataset_state)
 
-        supported_losses = [
-            record for record in self.losses if record.supports(task)
-        ]
-        loss_labels = [record.label for record in supported_losses]
-        self.loss_combo.configure(values=loss_labels)
-        current_loss = self._loss_by_label(self.loss_var.get())
-        if current_loss not in supported_losses:
-            default_name = str(
-                self.configuration.get("loss", {})
-                .get("default_by_task", {})
-                .get(task, "")
-            )
-            default_record = next(
-                (item for item in supported_losses if item.name == default_name),
-                None,
-            )
-            selected = default_record or (
-                supported_losses[0] if supported_losses else None
-            )
-            self.loss_var.set(selected.label if selected else "")
-        self.loss_combo.configure(
-            state="readonly" if supported_losses else "disabled"
-        )
-        self._loss_changed()
+        self._rebuild_loss_checks(task)
         self._rebuild_network_checks(task)
+
+    def _rebuild_loss_checks(self, task: str) -> None:
+        """Build multi-select loss controls for the current task."""
+        for widget in self.loss_checkbuttons:
+            widget.destroy()
+        self.loss_checkbuttons.clear()
+        supported = [record for record in self.losses if record.supports(task)]
+        existing = {
+            name: bool(variable.get())
+            for name, variable in self.loss_vars.items()
+        }
+        default_name = str(
+            self.configuration.get("loss", {})
+            .get("default_by_task", {})
+            .get(task, "")
+        )
+        self.loss_vars = {}
+        for index, record in enumerate(supported):
+            selected = existing.get(
+                record.name,
+                record.name == default_name,
+            )
+            if not any(existing.values()) and not default_name and index == 0:
+                selected = True
+            variable = self.tk.BooleanVar(value=selected)
+            self.loss_vars[record.name] = variable
+            button = self.ttk.Checkbutton(
+                self.loss_box,
+                text=record.display_name,
+                variable=variable,
+            )
+            button.grid(
+                row=index // 2,
+                column=index % 2,
+                sticky="w",
+                padx=(0, 6),
+            )
+            self.loss_checkbuttons.append(button)
 
     def _rebuild_network_checks(self, task: str) -> None:
         for widget in self.network_checkbuttons:
@@ -888,18 +953,16 @@ class TrainingApp:
                 return record
         return None
 
-    def _loss_by_label(self, label: str) -> Optional[PluginRecord]:
-        for record in self.losses:
-            if record.label == label:
-                return record
-        return None
-
-    def _selected_loss(self) -> Optional[PluginRecord]:
-        record = self._loss_by_label(self.loss_var.get())
+    def _selected_losses(self) -> List[PluginRecord]:
+        """Return all checked loss plug-ins compatible with the task."""
         task = self._selected_task()
-        if record is not None and record.supports(task):
-            return record
-        return None
+        selected: List[PluginRecord] = []
+        for record in self.losses:
+            variable = self.loss_vars.get(record.name)
+            if record.supports(task) and variable is not None:
+                if bool(variable.get()):
+                    selected.append(record)
+        return selected
 
     def _selected_networks(self) -> List[PluginRecord]:
         task = self._selected_task()
@@ -995,7 +1058,9 @@ class TrainingApp:
         self.style = apply_ttk_theme(self.root, self.configuration)
         self.progress.apply_theme(self.configuration)
         self.loss_graph.apply_theme(self.configuration)
-        self.hyperparameter_graph.apply_theme(self.configuration)
+        self.network_parameter_graph.apply_theme(self.configuration)
+        self.hardware_parameter_graph.apply_theme(self.configuration)
+        self.autonomous_parameter_graph.apply_theme(self.configuration)
         self.header_frame.configure(
             height=int(self.configuration["gui"].get("header_height", 66))
         )
@@ -1084,7 +1149,10 @@ class TrainingApp:
                 widget.configure(state=state)
             except Exception:
                 pass
-        for widget in self.network_checkbuttons:
+        for widget in (
+            *self.network_checkbuttons,
+            *self.loss_checkbuttons,
+        ):
             try:
                 widget.configure(state=state)
             except Exception:
@@ -1092,7 +1160,6 @@ class TrainingApp:
         if not running:
             self.task_combo.configure(state="readonly")
             self.data_mode_combo.configure(state="readonly")
-            self.loss_combo.configure(state="readonly")
             self._refresh_task_plugins()
 
     def start(self) -> None:
@@ -1106,17 +1173,17 @@ class TrainingApp:
         task = self._selected_task()
         data_mode = self._selected_data_mode()
         networks = self._selected_networks()
-        loss = self._selected_loss()
+        losses = self._selected_losses()
         if not networks:
             self.messagebox.showerror(
                 "CNN selection",
                 "Select at least one CNN.",
             )
             return
-        if loss is None:
+        if not losses:
             self.messagebox.showerror(
-                "Loss function",
-                "Select exactly one task-compatible loss function.",
+                "Loss selection",
+                "Select at least one task-compatible loss function.",
             )
             return
         generator = self._generator_by_label(self.generator_var.get())
@@ -1172,7 +1239,7 @@ class TrainingApp:
             "existing_dataset_root": dataset_root,
             "real_data_root": real_data_root,
             "generator": generator.to_dict() if generator else None,
-            "loss": loss.to_dict(),
+            "losses": [record.to_dict() for record in losses],
             "networks": [record.to_dict() for record in networks],
             "configuration": copy.deepcopy(self.configuration),
         }
@@ -1486,22 +1553,30 @@ class TrainingApp:
             self.model_tree.delete(item)
         best = "–"
         for row in rows:
+            network_name = str(
+                row.get("display_name") or row.get("network", "–")
+            )
+            loss_name = str(
+                row.get("loss_display_name") or row.get("loss", "–")
+            )
             if best == "–":
-                best_name = str(
-                    row.get("display_name") or row.get("network", "–")
-                )
                 best_epoch = int(row.get("epoch", 0) or 0)
-                best = f"{best_name} (epoch {best_epoch})"
+                best = (
+                    f"{network_name} · {loss_name} "
+                    f"(epoch {best_epoch})"
+                )
             self.model_tree.insert(
                 "",
                 "end",
                 values=(
                     row.get("rank", "–"),
-                    row.get("display_name") or row.get("network", "–"),
+                    network_name,
+                    loss_name,
                     row.get("epoch", 0),
                     self._format_number(row.get("validation_loss"), 5),
                     self._format_number(row.get("psnr"), 2),
                     self._format_number(row.get("ssim"), 4),
+                    row.get("samples_seen_total", "–"),
                     row.get("batch_per_gpu", "–"),
                 ),
             )
@@ -1577,18 +1652,25 @@ class TrainingApp:
                     self._set_preview(str(payload))
                 elif message_type == "metrics" and isinstance(payload, dict):
                     self._update_metrics(payload)
-                elif message_type == "model_update" and isinstance(payload, dict):
+                elif message_type == "model_update" and isinstance(
+                    payload, dict
+                ):
                     self.loss_graph.update_network(payload)
-                    self.hyperparameter_graph.set_epoch_range(
-                        self.loss_graph.epoch_range
+                    self.network_parameter_graph.update_candidate(payload)
+                    self.hardware_parameter_graph.update_candidate(payload)
+                    epoch_range = self.loss_graph.epoch_range
+                    self.network_parameter_graph.set_epoch_range(epoch_range)
+                    self.hardware_parameter_graph.set_epoch_range(epoch_range)
+                    self.autonomous_parameter_graph.set_epoch_range(
+                        epoch_range
                     )
                 elif message_type == "strategy_update" and isinstance(
                     payload, dict
                 ):
-                    self.hyperparameter_graph.update_history(
+                    self.autonomous_parameter_graph.update_history(
                         payload.get("history", [])
                     )
-                    self.hyperparameter_graph.set_epoch_range(
+                    self.autonomous_parameter_graph.set_epoch_range(
                         self.loss_graph.epoch_range
                     )
                 elif message_type == "model_rows":

@@ -285,7 +285,7 @@ def _load_cache(path: str) -> Dict[str, Any]:
         return {}
 
 
-def find_safe_batch_size(
+def find_safe_batch_plan(
     network: PluginRecord,
     loss_record: PluginRecord,
     task: str,
@@ -293,12 +293,15 @@ def find_safe_batch_size(
     gpu_ids: Sequence[int],
     cache_path: str,
     log: Any,
-) -> int:
-    """Find a safe per-GPU batch using disposable CUDA processes."""
+) -> Dict[str, Any]:
+    """Calibrate one hardware/architecture combination once.
+
+    The returned ``signature`` is reused by the conservative runtime batch
+    controller. A new probe is required only after a hardware, architecture,
+    loss, patch-size, network-width or AMP change.
+    """
     configured = max(1, int(configuration["hardware"]["batch_per_gpu"]))
     settings = configuration["hardware"]["auto_batch"]
-    if not gpu_ids or not bool(settings["enabled"]):
-        return configured
     key = _cache_key(
         network,
         loss_record,
@@ -306,14 +309,29 @@ def find_safe_batch_size(
         configuration,
         gpu_ids,
     )
+    if not gpu_ids or not bool(settings["enabled"]):
+        return {
+            "batch_per_gpu": configured,
+            "probed_maximum": configured,
+            "signature": key,
+            "from_cache": False,
+        }
     cache = _load_cache(cache_path)
     if bool(settings.get("reuse_cache", True)) and key in cache:
-        cached = max(1, int(cache[key]["batch_per_gpu"]))
+        cached_entry = cache[key]
+        selected = max(1, int(cached_entry["batch_per_gpu"]))
+        safe = max(selected, int(cached_entry.get("probed_maximum", selected)))
         log(
             f"{network.display_name} / {loss_record.display_name}: "
-            f"auto-batch cache = {cached}/GPU."
+            f"auto-batch calibration cache = {selected}/GPU "
+            f"(safe maximum {safe}/GPU)."
         )
-        return cached
+        return {
+            "batch_per_gpu": selected,
+            "probed_maximum": safe,
+            "signature": key,
+            "from_cache": True,
+        }
     minimum = max(1, int(settings["minimum_per_gpu"]))
     maximum = max(minimum, int(settings["maximum_per_gpu"]))
     growth = max(2, int(settings.get("growth_factor", 2)))
@@ -328,7 +346,7 @@ def find_safe_batch_size(
     for candidate in candidates:
         log(
             f"{network.display_name} / {loss_record.display_name}: "
-            f"isolated auto-batch probe {candidate}/GPU."
+            f"isolated auto-batch calibration {candidate}/GPU."
         )
         success, message = _probe_candidate(
             network,
@@ -343,8 +361,8 @@ def find_safe_batch_size(
             continue
         failed = candidate
         log(
-            f"{network.display_name}: probe {candidate}/GPU failed: "
-            f"{message}"
+            f"{network.display_name}: calibration {candidate}/GPU "
+            f"failed: {message}"
         )
         break
     if safe > 0 and failed - safe > 1:
@@ -366,14 +384,14 @@ def find_safe_batch_size(
             else:
                 high = candidate - 1
                 log(
-                    f"{network.display_name}: refinement probe "
+                    f"{network.display_name}: refinement calibration "
                     f"{candidate}/GPU failed: {message}"
                 )
     if safe <= 0:
         safe = minimum
         log(
-            f"{network.display_name}: no successful probe. Falling back "
-            f"to {safe}/GPU; training will reduce the batch after OOM."
+            f"{network.display_name}: no successful calibration. "
+            f"Fallback to {safe}/GPU; OOM retry remains active."
         )
     safety_factor = float(settings.get("safety_factor", 0.80))
     selected = max(minimum, int(math.floor(safe * safety_factor)))
@@ -384,10 +402,38 @@ def find_safe_batch_size(
         "network": network.name,
         "loss": loss_record.name,
         "gpu_ids": list(gpu_ids),
+        "signature": key,
     }
     save_json_atomic(cache_path, cache)
     log(
-        f"{network.display_name}: auto-batch {selected}/GPU "
-        f"(probe succeeded up to {safe}/GPU)."
+        f"{network.display_name}: calibrated batch {selected}/GPU "
+        f"(safe maximum {safe}/GPU)."
     )
-    return selected
+    return {
+        "batch_per_gpu": selected,
+        "probed_maximum": safe,
+        "signature": key,
+        "from_cache": False,
+    }
+
+
+def find_safe_batch_size(
+    network: PluginRecord,
+    loss_record: PluginRecord,
+    task: str,
+    configuration: Dict[str, Any],
+    gpu_ids: Sequence[int],
+    cache_path: str,
+    log: Any,
+) -> int:
+    """Backward-compatible wrapper returning the calibrated batch size."""
+    plan = find_safe_batch_plan(
+        network,
+        loss_record,
+        task,
+        configuration,
+        gpu_ids,
+        cache_path,
+        log,
+    )
+    return int(plan["batch_per_gpu"])

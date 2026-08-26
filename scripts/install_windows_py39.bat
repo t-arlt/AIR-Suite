@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 
-rem AIR Suite v1.2.0 reference-environment installer for Windows 10/11.
+rem AIR Suite v1.3.1 reference-environment installer for Windows 10/11.
 rem Usage:
 rem   install_windows_py39.bat [auto^|cpu^|cu118] [environment_name]
 
@@ -31,7 +31,7 @@ if /I not "%TARGET%"=="cpu" if /I not "%TARGET%"=="cu118" (
 
 echo.
 echo ===============================================================
-echo AIR Suite v1.2.0 - Python 3.9 reference environment
+echo AIR Suite v1.3.1 - Python 3.9 reference environment
 echo Environment : %ENV_NAME%
 echo PyTorch     : %TARGET%
 echo ===============================================================

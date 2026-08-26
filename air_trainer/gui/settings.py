@@ -256,6 +256,7 @@ class SettingsDialog:
                     label = {
                         "dynamic_schedule": "Dynamic schedule",
                         "dynamic_batch": "Dynamic batch size",
+                        "training_budget": "Training budget",
                         "patch_curriculum": "Patch curriculum",
                         "network_scaling": "Network scaling",
                         "network_tournament": "CNN tournament",

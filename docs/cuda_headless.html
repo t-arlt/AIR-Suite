@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
-  <title>CUDA, multi-GPU and headless operation · AIR Suite</title>
+  <title>CUDA, multi-GPU and headless operation · AIR Suite v1.3.1</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="docs.js"></script>
 </head>
@@ -14,16 +14,20 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
-        <strong>AIR Suite v1.2.0</strong>
+        <strong>AIR Suite v1.3.1</strong>
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
+    <div class="author-block">
+      <strong>Tobias Arlt</strong>
+      <span>Helmholtz-Zentrum Berlin</span>
+    </div>
     <nav>
       <span class="nav-section">AIR Suite</span>
       <a class="nav-link " href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
-      <span class="nav-section">AIR Trainer v1.2.0</span>
+      <span class="nav-section">AIR Trainer v1.3.1</span>
       <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link " href="operation.html">Trainer operation</a>
       <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
@@ -45,13 +49,15 @@
       <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
       <a class="nav-link " href="changelog.html">Changelog</a>
     </nav>
-	</aside>
+</aside>
   <main class="content">
     <header class="page-header">
       <div>
         <p class="eyebrow">AIR Suite documentation</p>
         <h1>CUDA, multi-GPU and headless operation</h1>
         <p class="lead">Complete command-line reference for AIR Trainer and AIR Inference, plus isolated CUDA workers, physical GPU selection and remote execution.</p>
+        <div class="badges"><span class="badge">Complete CLI option reference</span><span class="badge">CUDA_VISIBLE_DEVICES</span><span class="badge">SSH-ready</span></div>
+      </div>
     </header>
 
 <h2>Shared CUDA execution model</h2>
@@ -91,7 +97,7 @@
 <tr><td><code>--real-data-root</code></td><td>directory</td><td>Optional TIFF folder used for real-data previews. Ground truth is not required for this preview source.</td></tr>
 <tr><td><code>--parameter-file</code></td><td>JSON file</td><td>Load the complete Trainer settings from a JSON parameter file. The default is the standard Trainer parameter file.</td></tr>
 <tr><td><code>--generator</code></td><td>plug-in name</td><td>Select a compatible <code>gen_*.py</code> plug-in. If omitted, the first compatible generator is used.</td></tr>
-<tr><td><code>--loss</code></td><td>plug-in name</td><td>Select a compatible <code>loss_*.py</code> plug-in. If omitted, the configured task default is used.</td></tr>
+<tr><td><code>--loss</code>, <code>--losses</code></td><td>comma-separated names or <code>all</code></td><td>Select one or more compatible <code>loss_*.py</code> plug-ins. Every selected CNN is benchmarked with every selected loss. If omitted, the configured task default is used.</td></tr>
 <tr><td><code>--networks</code></td><td>comma-separated names or <code>all</code></td><td>Select one or more compatible <code>net_*.py</code> plug-ins for the CNN tournament.</td></tr>
 <tr><td><code>--gpus</code></td><td><code>all</code>, <code>cpu</code>, or physical IDs such as <code>0,1</code></td><td>Select physical GPUs. <code>all</code> uses every GPU detected by <code>nvidia-smi</code>; <code>cpu</code> disables CUDA.</td></tr>
 <tr><td><code>--rounds</code></td><td>integer</td><td>Maximum number of training rounds. <code>0</code> means unlimited. If omitted, the parameter-file value is used.</td></tr>
@@ -107,7 +113,7 @@
   --dataset-root /data/paired_denoising \
   --real-data-root /data/real_tiffs \
   --generator noise_denoising_microstructures \
-  --loss denoising_detail_preserving \
+  --losses denoising_detail_preserving,generic_charbonnier \
   --networks unet,residual_unet \
   --gpus 0,1 \
   --work-root /data/air_runs \
@@ -226,7 +232,7 @@
   <li>Changing devices in the GUI occurs across process boundaries; stale or damaged CUDA contexts are not intentionally kept alive.</li>
 </ul>
 
-    <footer><strong>AIR Suite</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
+    <footer><strong>AIR Suite v1.3.1</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
   </main>
 </body>
 </html>
