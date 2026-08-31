@@ -23,7 +23,7 @@ using different network definitions, task semantics or preprocessing rules.
 New checkpoints store the exact model-input normalization used during
 training and a human-readable sidecar manifest.
 
-<img src="suite_icon.png" width="600" alt="ICON">
+<img src="suite_icon.png" width="444" alt="ICON">
 
 
 ## AIR Suite launcher
