@@ -222,7 +222,6 @@ Important sections:
 - [Inference outputs and provenance](docs/inference_outputs.html)
 - [CUDA, multi-GPU and headless operation](docs/cuda_headless.html)
 - [Adding plug-ins](docs/extending.html)
-- [Changelog](docs/changelog.html)
 
 ## Scope and scientific responsibility
 
