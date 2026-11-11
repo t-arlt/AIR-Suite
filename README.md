@@ -1,7 +1,6 @@
 # AIR Suite
-<small>Autonomous Image Restoration Suite</small>
 
-AIR Suite combines model development and production inference for restoration of grayscale TIFF tomography data:
+AIR Suite (Autonomous Image Restoration Suite) combines model development and production inference for restoration of grayscale TIFF tomography data:
 
 - **AIR Trainer** trains and compares restoration CNNs using paired data, synthetic generators, selectable loss functions, adaptive training, checkpoint provenance, CUDA and multi-GPU execution. Provides auotomous training and training by manually defined parameters Controlled training stop preserves the previous checkpoints and allows for resume of the process later, also on other machines.
 	- Add your own **Data generators** to train on specific image artifacts
@@ -10,15 +9,114 @@ AIR Suite combines model development and production inference for restoration of
 - **AIR Inference Studio & Batch Processor** ranks compatible Trainer checkpoints, previews one selected model, and applies it recursively to complete TIFF folder trees.
 - **AIR Core** The shared core prevents the Trainer and Inference applications from silently using different network definitions, task semantics or preprocessing rules. supplies the task contracts, plug-in registry, TIFF handling, normalization, checkpoint provenance, model-selection profiles, shared GUI primitives and run manifests used by both applications.
 
-<img src="suite_icon.png" width="444" alt="ICON">
+<img src="suite_icon.png" width="300" alt="ICON">
 
 
 ## Performance, Stability, and User Experience
 
-AIR Suite is designed for reliable and efficient operation through a modular, **asynchronous architecture** that separates data generation, neural-network training, inference, and **graphical user-interface** operations into independent threads and isolated worker processes. All functions available under **headless operation**. This separation improves responsiveness, resource management, and CUDA stability, particularly during long-running computations and multi-GPU execution. **Automatic batch-size calibration** optimizes memory utilization according to the available hardware, while configurable runtime adaptation allows users to balance computational efficiency and stability. A comprehensive **resume functionality** enables interrupted training and processing tasks to continue from saved checkpoints without restarting the entire workflow. **Autonomous training** supports continuous data generation, adaptive hyperparameter optimization, and systematic model evaluation with minimal user intervention, while manual controls remain available for reproducible experiments. **Customizable color themes**, including dark, light, and system-adaptive modes, provide a consistent and accessible graphical environment across AIR Suite applications.
+AIR Suite is designed for reliable and efficient operation through a modular, **asynchronous architecture** that separates data generation, neural-network training, inference, and **graphical user-interface** operations into independent threads and isolated worker processes. All functions available using **Python API** or **headless operation**. This separation improves responsiveness, resource management, and CUDA stability, particularly during long-running computations and multi-GPU execution. **Automatic batch-size calibration** optimizes memory utilization according to the available hardware, while configurable runtime adaptation allows users to balance computational efficiency and stability. A comprehensive **resume functionality** enables interrupted training and processing tasks to continue from saved checkpoints without restarting the entire workflow. **Autonomous training** supports continuous data generation, adaptive hyperparameter optimization, and systematic model evaluation with minimal user intervention, while manual controls remain available for reproducible experiments. **Customizable color themes**, including dark, light, and system-adaptive modes, provide a consistent and accessible graphical environment across AIR Suite applications.
 
 
-## AIR Suite launcher
+## Installation
+
+### Reference environment (verified)
+
+- Python 3.9
+- NumPy 1.24.3
+- Pillow 11.3.0
+- SciPy 1.13.1
+- Matplotlib 3.9.0
+- tifffile 2023.8.12
+- psutil 7.0.0
+- Numba 0.60.0
+- PyTorch 2.7.1+cu118
+- torchvision 0.22.1+cu118
+
+### Windows:
+
+```bat
+scripts\install_windows_py39.bat cu118 air_suite_py39
+conda activate air_suite_py39
+python -m pip install -e . --no-deps
+```
+
+### Linux:
+
+```bash
+chmod +x scripts/install_linux_py39.sh
+./scripts/install_linux_py39.sh cu118 air_suite_py39
+conda activate air_suite_py39
+python -m pip install -e . --no-deps
+```
+
+## Start the applications
+
+### Graphical User Interface
+```bash
+python run_suite.py
+python run_trainer.py
+python run_inference.py
+```
+
+### Headless inference
+Select the best compatible model for a task and profile:
+
+```bash
+python run_inference.py --headless \
+  --input /data/tomography \
+  --model-root /data/air_training_runs \
+  --task motion_artifact \
+  --selection-profile motion_artifact \
+  --gpus 0,1
+```
+
+Use a reproducible run configuration:
+
+```bash
+python run_inference.py --headless \
+  --config config/inference_run.example.json
+```
+
+List ranked models without opening CUDA:
+
+```bash
+python run_inference.py --list-models \
+  --model-root /data/air_training_runs \
+  --selection-profile microstructure
+```
+
+### Python API
+```python
+from air_inference import InferenceConfig
+from air_inference import InferenceEngine
+from air_inference import ModelSelectionConfig
+
+def main() -> None:
+    config = InferenceConfig(
+        input_root="/data/tomography",
+        output_root="/data/tomography_restored",
+        gpu_ids=(0, 1),
+        model=ModelSelectionConfig(
+            model_root="/data/air_training_runs",
+            task="ring_artifact",
+            profile="ring_artifact",
+        ),
+    )
+    result = InferenceEngine().run(config)
+    print(result.output_root)
+    print(result.csv_path)
+    print(result.run_manifest_path)
+
+if __name__ == "__main__":
+    main()
+```
+
+The main guard is required for Windows-compatible multiprocessing. The caller, GUI and CLI do not initialize CUDA; model scanning, probing and inference run in child processes.
+
+
+## Main capabilities
+
+### AIR Suite launcher
 
 Start the shared launcher with:
 
@@ -40,9 +138,6 @@ Matching reference versions are shown in green, differing versions in yellow
 and missing components in red. The launcher does not import PyTorch and does
 not create a CUDA context. Preferences control startup checks, hardware refresh
 and whether the launcher remains open after starting a component.
-
-
-## Main capabilities
 
 ### AIR Trainer
 
@@ -79,109 +174,6 @@ and whether the launcher remains open after starting a component.
   `DataParallel` for selected GPUs.
 - Extended CSV provenance and a reproducible `run_manifest.json`.
 - One implementation shared by GUI, CLI and the external Python API.
-
-## Reference environment
-
-- Python 3.9
-- NumPy 1.24.3
-- Pillow 11.3.0
-- SciPy 1.13.1
-- Matplotlib 3.9.0
-- tifffile 2023.8.12
-- psutil 7.0.0
-- Numba 0.60.0
-- PyTorch 2.7.1+cu118
-- torchvision 0.22.1+cu118
-
-## Installation
-
-Windows:
-
-```bat
-scripts\install_windows_py39.bat cu118 air_suite_py39
-conda activate air_suite_py39
-python -m pip install -e . --no-deps
-```
-
-Linux:
-
-```bash
-chmod +x scripts/install_linux_py39.sh
-./scripts/install_linux_py39.sh cu118 air_suite_py39
-conda activate air_suite_py39
-python -m pip install -e . --no-deps
-```
-
-## Start the applications
-
-```bash
-python run_suite.py
-python run_trainer.py
-python run_inference.py
-```
-
-Windows and Linux launcher scripts are included in the repository root.
-
-## Headless inference
-
-Select the best compatible model for a task and profile:
-
-```bash
-python run_inference.py --headless \
-  --input /data/tomography \
-  --model-root /data/air_training_runs \
-  --task motion_artifact \
-  --selection-profile motion_artifact \
-  --gpus 0,1
-```
-
-Use a reproducible run configuration:
-
-```bash
-python run_inference.py --headless \
-  --config config/inference_run.example.json
-```
-
-List ranked models without opening CUDA:
-
-```bash
-python run_inference.py --list-models \
-  --model-root /data/air_training_runs \
-  --selection-profile microstructure
-```
-
-## Python API
-
-```python
-from air_inference import InferenceConfig
-from air_inference import InferenceEngine
-from air_inference import ModelSelectionConfig
-
-
-def main() -> None:
-    config = InferenceConfig(
-        input_root="/data/tomography",
-        output_root="/data/tomography_restored",
-        gpu_ids=(0, 1),
-        model=ModelSelectionConfig(
-            model_root="/data/air_training_runs",
-            task="ring_artifact",
-            profile="ring_artifact",
-        ),
-    )
-    result = InferenceEngine().run(config)
-    print(result.output_root)
-    print(result.csv_path)
-    print(result.run_manifest_path)
-
-
-if __name__ == "__main__":
-    main()
-```
-
-The main guard is required for Windows-compatible multiprocessing. The caller,
-GUI and CLI do not initialize CUDA; model scanning, probing and inference run
-in child processes.
 
 ## Checkpoint and inference provenance
 
