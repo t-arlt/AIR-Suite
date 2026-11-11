@@ -293,6 +293,10 @@ def find_safe_batch_plan(
     gpu_ids: Sequence[int],
     cache_path: str,
     log: Any,
+<<<<<<< HEAD
+=======
+    force_probe: bool = False,
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 ) -> Dict[str, Any]:
     """Calibrate one hardware/architecture combination once.
 
@@ -309,7 +313,13 @@ def find_safe_batch_plan(
         configuration,
         gpu_ids,
     )
+<<<<<<< HEAD
     if not gpu_ids or not bool(settings["enabled"]):
+=======
+    if not gpu_ids or (
+        not bool(settings["enabled"]) and not force_probe
+    ):
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         return {
             "batch_per_gpu": configured,
             "probed_maximum": configured,
@@ -317,7 +327,12 @@ def find_safe_batch_plan(
             "from_cache": False,
         }
     cache = _load_cache(cache_path)
+<<<<<<< HEAD
     if bool(settings.get("reuse_cache", True)) and key in cache:
+=======
+    if (not force_probe and bool(settings.get("reuse_cache", True))
+            and key in cache):
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         cached_entry = cache[key]
         selected = max(1, int(cached_entry["batch_per_gpu"]))
         safe = max(selected, int(cached_entry.get("probed_maximum", selected)))

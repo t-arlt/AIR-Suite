@@ -1,0 +1,12 @@
+{
+    "182fbabb9628dfb935a11fce": {
+        "batch_per_gpu": 51,
+        "probed_maximum": 64,
+        "network": "unet_aspp",
+        "loss": "denoising_detail_preserving",
+        "gpu_ids": [
+            0
+        ],
+        "signature": "182fbabb9628dfb935a11fce"
+    }
+}

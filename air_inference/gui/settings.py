@@ -8,12 +8,21 @@ from typing import Any, Callable, Dict, List, Tuple
 
 from air_inference.config.defaults import default_configuration
 from air_inference.config.manager import save_json_atomic
+<<<<<<< HEAD
+=======
+from air_core.gui.appearance import select_appearance
+from air_core.gui.style import apply_ttk_theme
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
 
 class InferenceSettingsDialog:
     """Edit practical inference settings without exposing internal state."""
 
     FIELDS: List[Tuple[Tuple[str, ...], str, str]] = [
+<<<<<<< HEAD
+=======
+        (("appearance", "mode"), "Appearance", "choice"),
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         (("application", "recursive"), "Recursive input search", "bool"),
         (("application", "resume"), "Resume interrupted run", "bool"),
         (("application", "skip_existing"), "Skip existing outputs", "bool"),
@@ -65,6 +74,10 @@ class InferenceSettingsDialog:
         self.window.geometry("760x650")
         self.window.minsize(640, 480)
         self.window.configure(background=configuration["colors"]["background"])
+<<<<<<< HEAD
+=======
+        apply_ttk_theme(self.window, self.configuration)
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self.window.transient(parent)
         self.variables: Dict[Tuple[str, ...], Any] = {}
         self._build()
@@ -122,7 +135,14 @@ class InferenceSettingsDialog:
         content.bind("<Configure>", update_scroll)
         canvas.bind("<Configure>", update_scroll)
         defaults = default_configuration()
+<<<<<<< HEAD
         for row, (path, label, field_type) in enumerate(self.FIELDS):
+=======
+        self.ttk.Label(
+            content, text="Colors", style="InfoValue.TLabel"
+        ).grid(row=0, column=0, sticky="w", pady=(0, 8))
+        for row, (path, label, field_type) in enumerate(self.FIELDS, 1):
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             self.ttk.Label(content, text=label, style="Card.TLabel").grid(
                 row=row,
                 column=0,
@@ -134,6 +154,19 @@ class InferenceSettingsDialog:
             if field_type == "bool":
                 variable = self.tk.BooleanVar(value=bool(value))
                 widget = self.ttk.Checkbutton(content, variable=variable)
+<<<<<<< HEAD
+=======
+            elif field_type == "choice":
+                variable = self.tk.StringVar(value=str(value))
+                widget = self.ttk.Combobox(
+                    content, textvariable=variable, state="readonly",
+                    values=("system", "dark", "bright"),
+                )
+                widget.bind(
+                    "<<ComboboxSelected>>",
+                    lambda _event: self._preview_appearance(canvas),
+                )
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             else:
                 variable = self.tk.StringVar(value=str(value))
                 widget = self.ttk.Entry(content, textvariable=variable)
@@ -159,10 +192,27 @@ class InferenceSettingsDialog:
             command=self._save,
         ).pack(side="right", padx=(0, 8))
 
+<<<<<<< HEAD
+=======
+    def _preview_appearance(self, canvas: Any) -> None:
+        mode_var, _ = self.variables[("appearance", "mode")]
+        select_appearance(self.configuration, str(mode_var.get()))
+        apply_ttk_theme(self.window, self.configuration)
+        canvas.configure(
+            background=self.configuration["colors"]["panel"]
+        )
+
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     def _save(self) -> None:
         try:
             for path, (variable, field_type) in self.variables.items():
                 raw = variable.get()
+<<<<<<< HEAD
+=======
+                if field_type == "choice":
+                    select_appearance(self.configuration, str(raw))
+                    continue
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                 if field_type == "bool":
                     value = bool(raw)
                 elif field_type == "int":

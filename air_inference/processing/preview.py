@@ -102,6 +102,7 @@ def save_preview(
 
 
 def save_summary_graphs(
+<<<<<<< HEAD
     rows: List[Dict[str, Any]],
     output_path: str,
 ) -> None:
@@ -154,6 +155,98 @@ def save_summary_graphs(
     axis_edge.set_xlabel("Image index")
     axis_edge.grid(True, alpha=0.3)
 
+=======
+    rows: Any,
+    output_path: str,
+) -> None:
+    """Plot bounded-memory summary statistics from append-only CSV."""
+    import csv
+
+    if isinstance(rows, (str, os.PathLike)):
+        csv_path = os.fspath(rows)
+        if not os.path.isfile(csv_path):
+            return
+        with open(csv_path, newline="", encoding="utf-8") as handle:
+            count = sum(
+                row.get("status") == "processed"
+                for row in csv.DictReader(handle)
+            )
+        if count == 0:
+            return
+        points = min(1024, count)
+        buckets = np.zeros((points, 4), dtype=np.float64)
+        sizes = np.zeros(points, dtype=np.int64)
+        fieldnames = (
+            "processing_seconds", "confidence_mean",
+            "correction_mae_normalized", "edge_retention_ratio",
+        )
+        seen = 0
+        with open(csv_path, newline="", encoding="utf-8") as handle:
+            for row in csv.DictReader(handle):
+                if row.get("status") != "processed":
+                    continue
+                index = min(points - 1, seen * points // count)
+                for col, key in enumerate(fieldnames):
+                    try:
+                        value = float(row.get(key, 0.0))
+                    except (ValueError, TypeError):
+                        value = 0.0
+                    if np.isfinite(value):
+                        buckets[index, col] += value
+                sizes[index] += 1
+                seen += 1
+        averages = buckets / np.maximum(sizes[:, None], 1)
+        indices = np.arange(1, points + 1) * (count / points)
+        times, confidence, corrections, edge_ratio = averages.T
+    else:
+        successful = [
+            row for row in rows if row.get("status") == "processed"
+        ]
+        if not successful:
+            return
+        indices = np.arange(1, len(successful) + 1)
+        times = np.array([
+            float(row.get("processing_seconds", 0.0))
+            for row in successful
+        ])
+        confidence = np.array([
+            float(row.get("confidence_mean", 0.0))
+            for row in successful
+        ])
+        corrections = np.array([
+            float(row.get("correction_mae_normalized", 0.0))
+            for row in successful
+        ])
+        edge_ratio = np.array([
+            float(row.get("edge_retention_ratio", 0.0))
+            for row in successful
+        ])
+    figure = plt.figure(figsize=(12, 8), dpi=140)
+    axis = figure.add_subplot(2, 2, 1)
+    axis.plot(indices, times, linewidth=1.2)
+    axis.set_title("Processing time per image (binned for long runs)")
+    axis.set_xlabel("Image index")
+    axis.set_ylabel("Seconds")
+    axis.grid(True, alpha=0.3)
+    axis = figure.add_subplot(2, 2, 2)
+    axis.plot(indices, confidence, linewidth=1.2)
+    axis.set_ylim(0.0, 1.0)
+    axis.set_title("Mean network confidence")
+    axis.set_xlabel("Image index")
+    axis.grid(True, alpha=0.3)
+    axis = figure.add_subplot(2, 2, 3)
+    axis.hist(corrections, bins=20, weights=np.ones(len(corrections)))
+    axis.set_title("Normalized correction magnitude")
+    axis.set_xlabel("Mean absolute correction")
+    axis.set_ylabel("Binned observations")
+    axis.grid(True, alpha=0.3)
+    axis = figure.add_subplot(2, 2, 4)
+    axis.axhline(1.0, linewidth=1.0, linestyle="--")
+    axis.plot(indices, edge_ratio, linewidth=1.2)
+    axis.set_title("Edge-retention ratio")
+    axis.set_xlabel("Image index")
+    axis.grid(True, alpha=0.3)
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     figure.tight_layout()
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
     figure.savefig(output_path)

@@ -47,6 +47,55 @@ def discover_tiffs(
     return sorted(files, key=lambda value: os.path.relpath(value, root))
 
 
+<<<<<<< HEAD
+=======
+
+def iter_tiffs(
+    input_root: str,
+    recursive: bool = True,
+    excluded_roots: Optional[Iterable[str]] = None,
+) -> Iterable[str]:
+    """Yield filtered grayscale TIFF paths without storing the tree in RAM."""
+    root = os.path.abspath(input_root)
+    excluded = [
+        os.path.normcase(os.path.abspath(item))
+        for item in (excluded_roots or []) if item
+    ]
+    for current, dirs, files in os.walk(root):
+        dirs[:] = sorted(
+            item for item in dirs
+            if item.lower() != "air_results"
+            and not any(
+                os.path.normcase(os.path.join(current, item)) == target
+                or os.path.normcase(os.path.join(current, item)).startswith(
+                    target + os.sep
+                )
+                for target in excluded
+            )
+        )
+        for filename in sorted(files):
+            path = Path(current) / filename
+            if path.suffix.lower() not in TIFF_SUFFIXES:
+                continue
+            if path.stem.lower().endswith(
+                ("_gt", "_mask", "_confidence", "_uncertainty")
+            ):
+                continue
+            yield str(path)
+        if not recursive:
+            break
+
+
+def count_tiffs(
+    input_root: str,
+    recursive: bool = True,
+    excluded_roots: Optional[Iterable[str]] = None,
+) -> int:
+    """Count files with a lightweight first pass for progress and ETA."""
+    return sum(1 for _ in iter_tiffs(input_root, recursive, excluded_roots))
+
+
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 def task_output_prefix(task: str, configuration: Dict[str, object]) -> str:
     """Return the configured task-specific result prefix."""
     output = configuration.get("output", {})

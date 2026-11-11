@@ -1,8 +1,14 @@
 {
   "application": "AIR Trainer",
+<<<<<<< HEAD
   "application_version": "1.3.0",
   "legacy_stage": "06",
   "suite": "AIR Suite v1.3.1",
+=======
+  "application_version": "2.0.1",
+  "legacy_stage": "06",
+  "suite": "AIR Suite v2.0.1",
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
   "author": "Tobias Arlt",
   "organization": "Helmholtz-Zentrum Berlin",
   "release_date": "2026-08-26",

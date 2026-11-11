@@ -4,8 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
+<<<<<<< HEAD
   <title>Inference parameter reference · AIR Suite v1.3.1</title>
   <link rel="stylesheet" href="style.css">
+=======
+  <title>Inference parameter reference · AIR Suite v2.0.1</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="parameter_index.js"></script>
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
   <script defer src="docs.js"></script>
 </head>
 <body>
@@ -14,7 +20,11 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
+<<<<<<< HEAD
         <strong>AIR Suite v1.3.1</strong>
+=======
+        <strong>AIR Suite v2.0.1</strong>
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
@@ -23,11 +33,21 @@
       <span>Helmholtz-Zentrum Berlin</span>
     </div>
     <nav>
+<<<<<<< HEAD
+=======
+      <span class="nav-section">Practical guides</span>
+      <a class="nav-link" href="how_to/index.html">Training &amp; model selection tutorials</a>
+      <a class="nav-link" href="how_to/resume.html">Resume training</a>
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
       <span class="nav-section">AIR Suite</span>
       <a class="nav-link " href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
+<<<<<<< HEAD
       <span class="nav-section">AIR Trainer v1.3.1</span>
+=======
+      <span class="nav-section">AIR Trainer v2.0.1</span>
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
       <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link " href="operation.html">Trainer operation</a>
       <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
@@ -48,7 +68,11 @@
       <a class="nav-link " href="extending.html">Add your own plug-ins</a>
       <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
       <a class="nav-link " href="changelog.html">Changelog</a>
+<<<<<<< HEAD
     </nav>
+=======
+    <a class="nav-link" href="imprint.html">Imprint &amp; citation</a></nav>
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 </aside>
   <main class="content">
     <header class="page-header">
@@ -82,18 +106,41 @@
 <tr><td><code>inference.tile_size</code></td><td>512</td><td>Square tile edge. It is rounded upward to the network input multiple.</td></tr>
 <tr><td><code>inference.overlap</code></td><td>96</td><td>Shared border between adjacent tiles. Typical range: 32–160 px.</td></tr>
 <tr><td><code>inference.blend_mode</code></td><td><code>hann</code></td><td>Weighted overlap reconstruction. <code>uniform</code> is available for diagnostics.</td></tr>
+<<<<<<< HEAD
 <tr><td><code>inference.normalization_source</code></td><td><code>trainer_real_preview</code></td><td>Use AIR Trainer real-preview normalization; alternatives are <code>trainer_training</code> and local inference values.</td></tr>
+=======
+<tr><td><code>inference.normalization_source</code></td><td><code>checkpoint</code></td><td>Use AIR Trainer real-preview normalization; alternatives are <code>trainer_training</code> and local inference values.</td></tr>
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 <tr><td><code>inference.percentile_low/high</code></td><td>0.5 / 99.5</td><td>Robust limits when percentile normalization is active.</td></tr>
 <tr><td><code>inference.confidence_error_percentile</code></td><td>99.0</td><td>Residual scale used in the confidence proxy. Typical range: 95–99.9.</td></tr>
 </tbody></table></div>
 <h2>Output and preview</h2>
 <p>Task prefixes, confidence data type, CSV name, graph names, heatmap opacity, colormap and GUI dimensions are configurable in <code>config/inference_parameters.json</code> or the Inference settings dialog.</p>
 
+<<<<<<< HEAD
     <footer>
       <strong>AIR Suite v1.3.1</strong>
       <span>Autonomous Image Restoration</span>
       <span>Tobias Arlt · Helmholtz-Zentrum Berlin</span>
     </footer>
   </main>
+=======
+    <h2>Appearance and automatic batch sizing (v2.0.1)</h2>
+<p>The <code>config/inference_parameters.json</code> file stores
+<code>appearance.mode</code> (default <strong>system</strong>, choices:
+<code>system</code>, <code>dark</code>, <code>bright</code>) together with
+user-adjustable dark and bright palette colors. <code>hardware.auto_batch.enabled</code>
+(default <strong>true</strong>) controls whether inference probes a tile batch
+at the start of a run. OFF uses a compatible cached size or
+<code>hardware.batch_per_gpu</code> (default 2, minimum 1) without new probes.
+The batch remains fixed during a normal run; OOM retries may reduce it.
+</p><p><a href="how_to/inference.html">Inference tutorial</a> ·
+<a href="imprint.html">Imprint and citation</a></p>
+<footer>
+      <strong>AIR Suite v2.0.1</strong>
+      <span>Autonomous Image Restoration</span>
+      <span>Tobias Arlt · Helmholtz-Zentrum Berlin</span>
+    </footer>
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 </body>
 </html>

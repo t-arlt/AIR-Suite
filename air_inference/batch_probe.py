@@ -210,7 +210,12 @@ def determine_batch_per_gpu(
     auto_batch = hardware["auto_batch"]
     fallback = max(1, int(hardware.get("batch_per_gpu", 1)))
     selected_gpus = [int(value) for value in gpu_ids]
+<<<<<<< HEAD
     if not selected_gpus or not bool(auto_batch.get("enabled", True)):
+=======
+    if not selected_gpus:
+        log("CPU inference: using configured CPU batch size.")
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         return fallback
     cache_key = _cache_key(
         model_record,
@@ -218,6 +223,18 @@ def determine_batch_per_gpu(
         tile_size,
         bool(hardware.get("use_amp", True)),
     )
+<<<<<<< HEAD
+=======
+    if not bool(auto_batch.get("enabled", True)):
+        cached = _load_cache().get(cache_key)
+        selected = (cached if isinstance(cached, int)
+                    and cached > 0 else fallback)
+        log(
+            "Inference auto-batch OFF: retained "
+            f"{selected}/GPU (no calibration)."
+        )
+        return selected
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     if bool(auto_batch.get("reuse_cache", True)):
         cached = _load_cache().get(cache_key)
         if isinstance(cached, int) and cached > 0:

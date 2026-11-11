@@ -8,6 +8,12 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Sequence, Tuple
 
 from air_trainer.config.defaults import default_configuration
+<<<<<<< HEAD
+=======
+from air_core.gui.appearance import (
+    select_appearance, remember_active_colors,
+)
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 from air_trainer.config.manager import (
     get_nested,
     save_json_atomic,
@@ -239,9 +245,17 @@ class SettingsDialog:
 
     def _build_category_paths(self) -> Dict[str, List[Tuple[str, ...]]]:
         """Build compact, task-oriented categories for all settings."""
+<<<<<<< HEAD
         categories: Dict[str, List[Tuple[str, ...]]] = {}
         for section, value in self.working.items():
             if section in {"denoising_loss", "motion_loss"}:
+=======
+        categories: Dict[str, List[Tuple[str, ...]]] = {
+            "Colors": [("appearance", "mode")],
+        }
+        for section, value in self.working.items():
+            if section in {"denoising_loss", "motion_loss", "appearance"}:
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                 continue
             if section == "adaptive":
                 enabled = value.get("enabled")
@@ -651,8 +665,20 @@ class SettingsDialog:
                 return
             value = color
             self._update_swatch(binding.swatch, color)
+<<<<<<< HEAD
         set_nested(self.working, path, value)
         if binding.widget_type == "color":
+=======
+        if path == ("appearance", "mode"):
+            select_appearance(self.working, str(value))
+            self.on_live_theme(copy.deepcopy(self.working))
+            self._configure_native_colors()
+            self._render_category("Colors")
+            return
+        set_nested(self.working, path, value)
+        if binding.widget_type == "color":
+            remember_active_colors(self.working)
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             self.on_live_theme(copy.deepcopy(self.working))
             self._configure_native_colors()
 
@@ -714,6 +740,10 @@ class SettingsDialog:
                 parent=self.window,
             )
             return
+<<<<<<< HEAD
+=======
+        remember_active_colors(self.working)
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self.on_live_theme(copy.deepcopy(self.working))
         self.on_saved(copy.deepcopy(self.working))
         self.original = copy.deepcopy(self.working)
@@ -721,6 +751,10 @@ class SettingsDialog:
     def save(self) -> None:
         try:
             self._collect_visible()
+<<<<<<< HEAD
+=======
+            remember_active_colors(self.working)
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             save_json_atomic(self.parameter_path, self.working)
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
             self.messagebox.showerror(
@@ -748,6 +782,11 @@ class SettingsDialog:
             except Exception:
                 continue
             set_nested(self.working, path, copy.deepcopy(value))
+<<<<<<< HEAD
+=======
+        if label == "Colors":
+            select_appearance(self.working, "system")
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self._render_category(label)
         self.on_live_theme(copy.deepcopy(self.working))
         self._configure_native_colors()

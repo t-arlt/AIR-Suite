@@ -126,6 +126,18 @@ def build_argument_parser() -> argparse.ArgumentParser:
         default="all",
         help="Physical GPU IDs, for example '0,1'; use 'all' or 'cpu'.",
     )
+<<<<<<< HEAD
+=======
+    strategy = parser.add_mutually_exclusive_group()
+    strategy.add_argument(
+        "--manual", action="store_true",
+        help="Disable scientific autonomous adaptation."
+    )
+    strategy.add_argument(
+        "--autonomous", action="store_true",
+        help="Enable scientific autonomous adaptation."
+    )
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     parser.add_argument(
         "--rounds",
         type=int,
@@ -435,6 +447,13 @@ def run_headless(arguments: argparse.Namespace) -> int:
 
     configuration = load_configuration(os.path.abspath(arguments.parameter_file))
     _ensure_plugin_parameters(configuration, generators, losses)
+<<<<<<< HEAD
+=======
+    if arguments.manual:
+        configuration["adaptive"]["enabled"] = False
+    if arguments.autonomous:
+        configuration["adaptive"]["enabled"] = True
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     if arguments.rounds is not None:
         configuration["application"]["max_training_rounds"] = max(
             0,
@@ -485,6 +504,10 @@ def run_headless(arguments: argparse.Namespace) -> int:
         )
     gpu_ids = _parse_gpu_ids(arguments.gpus)
     options = {
+<<<<<<< HEAD
+=======
+        "initialize_training_controls": True,
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         "task": arguments.task,
         "data_mode": arguments.data_mode,
         "work_root": os.path.abspath(arguments.work_root),

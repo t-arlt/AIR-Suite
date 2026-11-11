@@ -117,6 +117,7 @@ def _required_multiple(module: Any) -> int:
     return 32
 
 
+<<<<<<< HEAD
 def _new_state() -> Dict[str, Any]:
     return {
         "epoch": 0,
@@ -144,6 +145,8 @@ def _new_state() -> Dict[str, Any]:
         },
     }
 
+=======
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
 def _load_json_dict(path: str) -> Dict[str, Any]:
     if not path or not os.path.isfile(path):
@@ -171,7 +174,14 @@ def _load_checkpoint(
     """Load the candidate checkpoint or a compatible legacy network model."""
     from air_trainer.training.checkpoints import strip_module_prefix
 
+<<<<<<< HEAD
     state = _new_state()
+=======
+    from air_trainer.training.checkpoints import new_training_state
+
+    state = new_training_state()
+    state.pop("loaded_at", None)
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     path = paths["latest"]
     legacy = False
     if not os.path.isfile(path):
@@ -963,9 +973,99 @@ def model_training_process_entry(
         last_peak = float("nan")
         last_peak_per_gpu: Dict[str, float] = {}
         last_performance: Dict[str, Any] = {}
+<<<<<<< HEAD
         batch_settings = configuration["adaptive"]["dynamic_batch"]
 
         for local_epoch in range(1, epochs + 1):
+=======
+        batch_settings = dict(
+            configuration["adaptive"]["dynamic_batch"]
+        )
+        baseline_dynamic_batch = bool(configuration.get(
+            "_runtime_control_baseline", {}
+        ).get("dynamic_batch", batch_settings["enabled"]))
+        # Guarantee a rollback point even when the very first epoch is
+        # interrupted before a validation checkpoint exists.
+        if not os.path.isfile(paths["latest"]):
+            initial_checkpoint = _checkpoint_payload(
+                network, loss_record, task, model, optimizer, scheduler,
+                scaler, state, configuration, batch_per_gpu,
+                hyperparameters, round_context, len(records),
+                dataset_hash, torch, candidate_name,
+            )
+            _save_checkpoint(torch, initial_checkpoint, paths["latest"])
+        interrupted_epoch = False
+
+        from air_core.training_controls import (
+            apply_control_configuration,
+            control_path,
+            read_controls,
+        )
+
+        control_file = control_path(output_paths)
+        default_controls = {
+            "autonomous": bool(configuration["adaptive"]["enabled"]),
+            "learning_rate": configuration["training"]["learning_rate"],
+            "weight_decay": configuration["training"]["weight_decay"],
+            "batch_per_gpu": batch_per_gpu,
+        }
+        last_auto_batch_enabled = None
+        for local_epoch in range(1, epochs + 1):
+            # Independent workers read an atomic snapshot. No CUDA operation
+            # occurs in the GUI; mutations are safe only between epochs.
+            current_controls = read_controls(control_file, default_controls)
+            manual = not bool(current_controls["autonomous"])
+            auto_batch_enabled = bool(current_controls.get(
+                "auto_batch_enabled",
+                configuration["hardware"]["auto_batch"]
+                .get("enabled", True),
+            ))
+            batch_settings["enabled"] = (
+                auto_batch_enabled and not manual
+                and baseline_dynamic_batch
+            )
+            if auto_batch_enabled != last_auto_batch_enabled:
+                process_log(
+                    message_queue,
+                    f"Automatic runtime batch sizing "
+                    f"{'ON' if auto_batch_enabled else 'OFF'}; "
+                    f"current batch {batch_per_gpu}/GPU "
+                    "retained until a safe boundary.",
+                )
+                last_auto_batch_enabled = auto_batch_enabled
+            if manual:
+                apply_control_configuration(configuration, current_controls)
+                for group in optimizer.param_groups:
+                    group["lr"] = float(current_controls["learning_rate"])
+                    group["weight_decay"] = float(
+                        current_controls["weight_decay"]
+                    )
+                hyperparameters["learning_rate"] = float(
+                    current_controls["learning_rate"]
+                )
+                hyperparameters["weight_decay"] = float(
+                    current_controls["weight_decay"]
+                )
+                requested_batch = int(current_controls["batch_per_gpu"])
+                # A previously detected OOM must not be undone by the same
+                # unchanged manual setting on the restarted CUDA process.
+                if state["batch_control_state"].get(
+                    "last_reason"
+                ) == "cuda_retry_reduction":
+                    requested_batch = min(requested_batch, batch_per_gpu)
+                if requested_batch != batch_per_gpu:
+                    _shutdown_loader(training_loader)
+                    _shutdown_loader(validation_loader)
+                    batch_per_gpu = requested_batch
+                    current_batch_for_exit = batch_per_gpu
+                    training_loader, validation_loader, total_batch = (
+                        rebuild_loaders(batch_per_gpu)
+                    )
+                    process_log(
+                        message_queue,
+                        f"Manual batch now {batch_per_gpu}/GPU.",
+                    )
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             if stop_event.is_set():
                 reason = "stopped"
                 break
@@ -1013,6 +1113,13 @@ def model_training_process_entry(
             )
             if stop_event.is_set():
                 sampler.stop()
+<<<<<<< HEAD
+=======
+                # The partial optimizer updates are deliberately discarded
+                # on resume by retaining the previous completed checkpoint.
+                state["epoch"] -= 1
+                interrupted_epoch = True
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                 reason = "stopped"
                 break
             (
@@ -1034,6 +1141,14 @@ def model_training_process_entry(
                 stop_event,
             )
             resource_profile = sampler.stop()
+<<<<<<< HEAD
+=======
+            if stop_event.is_set():
+                state["epoch"] -= 1
+                interrupted_epoch = True
+                reason = "stopped"
+                break
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             if local_ids:
                 torch.cuda.synchronize(device)
                 last_peak, last_peak_per_gpu = _peak_vram(
@@ -1046,7 +1161,12 @@ def model_training_process_entry(
                 validation_time,
                 last_peak,
             )
+<<<<<<< HEAD
             scheduler.step(validation_loss)
+=======
+            if not manual:
+                scheduler.step(validation_loss)
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             hyperparameters["learning_rate"] = float(
                 optimizer.param_groups[0]["lr"]
             )
@@ -1317,7 +1437,18 @@ def model_training_process_entry(
             torch,
             candidate_name,
         )
+<<<<<<< HEAD
         _save_checkpoint(torch, final_checkpoint, paths["latest"])
+=======
+        if not interrupted_epoch:
+            _save_checkpoint(torch, final_checkpoint, paths["latest"])
+        else:
+            process_log(
+                message_queue,
+                "Controlled stop: incomplete epoch discarded; the last "
+                "completed checkpoint remains available for Resume.",
+            )
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         safe_queue_put(
             message_queue,
             (

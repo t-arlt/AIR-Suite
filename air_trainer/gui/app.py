@@ -170,6 +170,23 @@ class TrainingApp:
         self.loss_vars: Dict[str, Any] = {}
         self.loss_checkbuttons: List[Any] = []
         self.control_widgets: List[Any] = []
+<<<<<<< HEAD
+=======
+        training = self.configuration["training"]
+        self.autonomous_var = tk.BooleanVar(
+            value=bool(self.configuration["adaptive"]["enabled"])
+        )
+        self.auto_batch_var = tk.BooleanVar(
+            value=bool(self.configuration["hardware"]
+                       ["auto_batch"]["enabled"])
+        )
+        self.manual_lr_var = tk.StringVar(value=str(training["learning_rate"]))
+        self.manual_wd_var = tk.StringVar(value=str(training["weight_decay"]))
+        self.manual_batch_var = tk.StringVar(
+            value=str(self.configuration["hardware"]["batch_per_gpu"])
+        )
+        self.runtime_control_path = ""
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
         self._build_widgets()
         self._refresh_task_plugins()
@@ -481,6 +498,52 @@ class TrainingApp:
         )
         self.settings_button.pack(fill="x", pady=(5, 0))
 
+<<<<<<< HEAD
+=======
+        # Prominent and always-visible strategy controls, separate from
+        # the scientific comparison settings and GPU selectors.
+        strategy = ttk.LabelFrame(
+            actions, text="Training strategy", padding=(6, 4)
+        )
+        strategy.pack(fill="x", pady=(8, 0))
+        ttk.Checkbutton(
+            strategy,
+            text="Autonomous training",
+            variable=self.autonomous_var,
+            command=self._training_mode_changed,
+        ).pack(anchor="w")
+        ttk.Checkbutton(
+            strategy,
+            text="Automatic batch sizing",
+            variable=self.auto_batch_var,
+            command=self._auto_batch_changed,
+        ).pack(anchor="w", pady=(3, 0))
+        self.manual_controls = ttk.Frame(strategy)
+        for index, (title, variable) in enumerate((
+            ("Learning rate", self.manual_lr_var),
+            ("Weight decay", self.manual_wd_var),
+            ("Batch / GPU", self.manual_batch_var),
+        )):
+            ttk.Label(self.manual_controls, text=title).grid(
+                row=index, column=0, sticky="w", padx=(0, 4)
+            )
+            field = ttk.Entry(
+                self.manual_controls, textvariable=variable, width=12
+            )
+            field.grid(row=index, column=1, sticky="ew", pady=1)
+            field.bind("<Return>", self._manual_control_entered)
+            field.bind("<FocusOut>", self._manual_control_entered)
+        self.apply_manual_button = ttk.Button(
+            self.manual_controls,
+            text="Apply at next epoch",
+            command=self._publish_training_controls,
+        )
+        self.apply_manual_button.grid(
+            row=3, column=0, columnspan=2, sticky="ew", pady=(4, 0)
+        )
+        self._refresh_manual_visibility()
+
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         info_card = ttk.Frame(
             container,
             style="Card.TFrame",
@@ -1055,6 +1118,19 @@ class TrainingApp:
 
     def _apply_configuration(self, configuration: Dict[str, Any]) -> None:
         self.configuration = copy.deepcopy(configuration)
+<<<<<<< HEAD
+=======
+        training = self.configuration["training"]
+        self.autonomous_var.set(bool(self.configuration["adaptive"]["enabled"]))
+        self.auto_batch_var.set(bool(self.configuration["hardware"]
+            ["auto_batch"].get("enabled", True)))
+        self.manual_lr_var.set(str(training["learning_rate"]))
+        self.manual_wd_var.set(str(training["weight_decay"]))
+        self.manual_batch_var.set(str(
+            self.configuration["hardware"]["batch_per_gpu"]
+        ))
+        self._refresh_manual_visibility()
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self.style = apply_ttk_theme(self.root, self.configuration)
         self.progress.apply_theme(self.configuration)
         self.loss_graph.apply_theme(self.configuration)
@@ -1162,6 +1238,73 @@ class TrainingApp:
             self.data_mode_combo.configure(state="readonly")
             self._refresh_task_plugins()
 
+<<<<<<< HEAD
+=======
+    def _manual_control_values(self) -> Dict[str, Any]:
+        from air_core.training_controls import validate_controls
+
+        return validate_controls({
+            "autonomous": bool(self.autonomous_var.get()),
+            "auto_batch_enabled": bool(self.auto_batch_var.get()),
+            "learning_rate": self.manual_lr_var.get(),
+            "weight_decay": self.manual_wd_var.get(),
+            "batch_per_gpu": self.manual_batch_var.get(),
+        })
+
+    def _refresh_manual_visibility(self) -> None:
+        if bool(self.autonomous_var.get()):
+            self.manual_controls.pack_forget()
+        else:
+            self.manual_controls.pack(fill="x", pady=(4, 0))
+
+    def _auto_batch_changed(self) -> None:
+        enabled = bool(self.auto_batch_var.get())
+        self.configuration["hardware"]["auto_batch"][
+            "enabled"
+        ] = enabled
+        self._publish_training_controls()
+        self._append_log(
+            "Automatic runtime batch sizing "
+            + ("enabled." if enabled else "disabled; current batch "
+               "is retained.")
+            + " A fresh isolated GPU safety calibration still runs "
+            "at training start or resume."
+        )
+        try:
+            save_json_atomic(self.parameter_path, self.configuration)
+        except OSError as exc:
+            self._append_log(f"Could not save batch setting: {exc}")
+
+    def _training_mode_changed(self) -> None:
+        self._refresh_manual_visibility()
+        self._publish_training_controls()
+
+    def _manual_control_entered(self, _event: Any = None) -> None:
+        if not bool(self.autonomous_var.get()):
+            self._publish_training_controls()
+
+    def _publish_training_controls(self) -> None:
+        from air_core.training_controls import (
+            apply_control_configuration,
+            write_controls,
+        )
+
+        try:
+            controls = self._manual_control_values()
+        except (ValueError, TypeError, OverflowError) as exc:
+            self.status_var.set(f"Invalid training control: {exc}")
+            return
+        apply_control_configuration(self.configuration, controls)
+        if self.runtime_control_path:
+            write_controls(self.runtime_control_path, controls)
+            self._append_log(
+                "Training controls updated; new values are applied at "
+                "the next safe epoch/round boundary."
+            )
+        else:
+            self._append_log("Training strategy configured for next run.")
+
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     def start(self) -> None:
         if self.worker is not None and self.worker.is_alive():
             return
@@ -1232,6 +1375,29 @@ class TrainingApp:
             output_paths["logs"],
             "training_overview.csv",
         )
+<<<<<<< HEAD
+=======
+        from air_core.training_controls import (
+            apply_control_configuration,
+            control_path,
+            write_controls,
+        )
+
+        try:
+            live_controls = self._manual_control_values()
+        except (ValueError, TypeError, OverflowError) as exc:
+            self.messagebox.showerror("Training controls", str(exc))
+            return
+        apply_control_configuration(self.configuration, live_controls)
+        self.runtime_control_path = control_path(output_paths)
+        write_controls(self.runtime_control_path, live_controls)
+        self._append_log(
+            "Start/resume: GPU batch safety calibration is scheduled "
+            "for each selected CNN/loss candidate. Runtime auto-batch "
+            f"{'ON' if live_controls['auto_batch_enabled'] else 'OFF'} "
+            "(OFF retains the calibrated/last batch)."
+        )
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         options = {
             "task": task,
             "data_mode": data_mode,
@@ -1371,6 +1537,10 @@ class TrainingApp:
                 self.active_process = None
                 self.active_process_stop_event = None
                 self.active_control_queue = None
+<<<<<<< HEAD
+=======
+            self.runtime_control_path = ""
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             self.messages.put(("done", None))
 
     def _relay_controller_messages(self, source: Any, reason: str) -> str:

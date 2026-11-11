@@ -1,0 +1,53 @@
+{
+  "release": "AIR Suite v2.0.1",
+  "built_at_utc": "2026-11-11T08:27:48.703892+00:00",
+  "baseline": "AIR_Suite_v2.0.0.zip",
+  "description": "Controlled release patch. All software/documentation content in English.",
+  "python_grammar_compatibility": "3.9 (AST syntax check)",
+  "builder_python": "3.13.5",
+  "pep8_lines_longer_than_88": 0,
+  "network_plugins_unchanged": [
+    "air_trainer/plugins/networks/net_attention_unet.py",
+    "air_trainer/plugins/networks/net_residual_unet.py",
+    "air_trainer/plugins/networks/net_unet.py",
+    "air_trainer/plugins/networks/net_unet_aspp.py",
+    "air_trainer/plugins/networks/net_unet_small_bottleneck.py"
+  ],
+  "searchable_trainer_parameters": 483,
+  "html_pages": 38,
+  "tests_passed_individually": [
+    "v201_batch_theme_test.py",
+    "v201_docs_test.py",
+    "v201_gui_controls_test.py (Xvfb)",
+    "v2_training_controls_test.py",
+    "v2_documentation_test.py",
+    "v2_streaming_test.py",
+    "plugin_contract_test.py",
+    "shared_core_test.py",
+    "adaptive_strategy_test.py",
+    "training_performance_v130_test.py",
+    "multi_loss_training_test.py",
+    "cpu_integration_suite.py",
+    "inference_integration_test.py",
+    "launcher_environment_test.py",
+    "documentation_test.py",
+    "suite_documentation_test.py",
+    "english_interface_test.py",
+    "python_api_import_test.py",
+    "smoke_test.py",
+    "v06_ring_feature_test.py",
+    "gui_smoke_test.py (Xvfb)",
+    "inference_gui_smoke_test.py (Xvfb)",
+    "inference_gui_workflow_test.py (Xvfb)",
+    "launcher_gui_smoke_test.py (Xvfb)"
+  ],
+  "combined_runner_status": "Not used as release gate: stalled during sequential Inference integration test; the same Inference integration test passed independently.",
+  "limitations": [
+    "CUDA and multi-GPU hardware behavior not executed in this environment.",
+    "Windows-specific multiprocessing not executed.",
+    "120000-image TIFF endurance benchmark not executed.",
+    "Image/icon paths retained, missing artwork intentionally tolerated.",
+    "The startup/resume isolated calibration policy was verified in isolated mocked CUDA tests; validate on a real NVIDIA system before deployment."
+  ],
+  "status": "CPU_AND_GUI_TESTED_HARDWARE_PENDING"
+}

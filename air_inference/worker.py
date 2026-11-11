@@ -497,11 +497,29 @@ def inference_worker_entry(
             gpu_ids,
             configuration,
         )
+<<<<<<< HEAD
         files = [str(value) for value in payload["files"]]
         input_root = str(payload["input_root"])
         output_root = str(payload["output_root"])
         preview_only = bool(payload.get("preview_only", False))
         total = len(files)
+=======
+        from air_inference.files import iter_tiffs
+
+        is_preview = bool(payload.get("preview_only", False))
+        if is_preview:
+            files = (str(value) for value in payload.get("files", []))
+        else:
+            files = iter_tiffs(
+                str(payload["input_root"]),
+                recursive=bool(payload.get("recursive", True)),
+                excluded_roots=[str(payload["output_root"])],
+            )
+        input_root = str(payload["input_root"])
+        output_root = str(payload["output_root"])
+        preview_only = bool(payload.get("preview_only", False))
+        total = int(payload.get("file_count", 1))
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         started_at = datetime.now()
         processed = 0
         _safe_put(
@@ -573,6 +591,13 @@ def inference_worker_entry(
                 seconds=seconds_per_file * remaining
             )
             _safe_put(message_queue, "result", row)
+<<<<<<< HEAD
+=======
+            # All large image arrays stay local to _process_one() and are
+            # released when it returns; only one image is in flight.
+            row = None
+            del row
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             _safe_put(
                 message_queue,
                 "progress",

@@ -78,6 +78,7 @@ class MetricGraph:
     def grid(self, **kwargs: Any) -> None:
         self.frame.grid(**kwargs)
 
+<<<<<<< HEAD
     def apply_theme(self, configuration: Dict[str, Any]) -> None:
         self.configuration = configuration
         maximum = max(10, int(configuration["gui"]["metric_history"]))
@@ -91,6 +92,27 @@ class MetricGraph:
             borderwidth=0,
         )
         self._redraw()
+=======
+    def apply_theme(self, configuration):
+        self.configuration = configuration
+
+        colors = configuration["colors"]
+        background = colors["graph_background"]
+
+        self.figure.set_facecolor(background)
+        self.figure.patch.set_facecolor(background)
+        self.figure.patch.set_alpha(1.0)
+        self.axis.set_facecolor(background)
+
+        self.widget.configure(
+            background=background,
+            highlightthickness=0,
+            borderwidth=0,
+        )
+
+        self._redraw()
+        self.canvas.draw_idle()
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
     def add_value(self, value: Optional[float]) -> None:
         if value is None or not np.isfinite(value):

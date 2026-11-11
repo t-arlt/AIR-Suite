@@ -1,14 +1,89 @@
+<<<<<<< HEAD
 # AIR Suite v1.3.1
 
 - Fixed Python 3.9 startup syntax error in the trainer controller caused by a multiline expression inside an f-string in the CUDA retry log path.
 - No training, model, loss, generator, AIR Core, or inference behavior was otherwise changed.
 
+=======
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 # Changelog
 
 All notable AIR changes are documented here. The project uses semantic
 versioning from AIR Suite v1.0.0 onward. Earlier AIR Trainer development stages
 are retained for traceability.
 
+<<<<<<< HEAD
+=======
+## [2.0.1] - 2026-11-11
+
+### Trainer
+
+- Added an independent, prominent **Automatic batch sizing** toggle
+  immediately below the main **Autonomous training** switch.
+- Always run an isolated CUDA batch-safety calibration at the start or
+  resume of each CNN/loss candidate. This startup check is independent
+  of automatic runtime batch adaptation.
+- When runtime sizing is OFF, retain the calibrated or last-used batch
+  across subsequent rounds; do not repeat runtime probes or VRAM ramps.
+  Log initial calibration, the chosen batch and each ON/OFF transition.
+- Keep manual learning rate, weight decay and per-GPU batch controls
+  available at safe epoch boundaries; preserve checkpoint resume behavior.
+
+### Inference
+
+- Added **Automatic batch sizing** to the main GUI. When disabled,
+  reuse the last compatible cached tile batch or configured fallback,
+  without a new inference calibration. OOM recovery remains enabled.
+
+### Appearance and documentation
+
+- Added **System** (default), **Dark** (original palette) and **Bright**
+  themes to launcher preferences, Trainer Settings and Inference Settings.
+  Separate palettes preserve customized colors between modes.
+- Added an English imprint with institutional contact address, GitHub,
+  software citation, Apache-2.0 software license, CC-BY-4.0 documentation
+  notice and a clearly identified *background* tomography DOI.
+- Updated offline searchable parameter documentation, startup/resume
+  batch calibration and training-mode tutorials. Removed the obsolete
+  “Earlier AIR Trainer stages” section from the HTML help.
+- Preserved image and icon paths for future artwork restoration.
+
+## [2.0.0] - 2026-11-10
+
+### Architecture
+
+- Consolidated process-safe training controls into `air_core`.
+- Removed the duplicated training-state initializer and reused the canonical
+  checkpoint state template. Retained legacy import shims for external code.
+- Retained existing network and loss plugin modules and checkpoint formats.
+
+### Trainer
+
+- Prominent autonomous/manual training toggle in the main GUI.
+- Manual live controls for learning rate, weight decay and batch per GPU,
+  applied at safe epoch boundaries.
+- Manual training disables scientific adaptive mutation and automatic batch
+  calibration while keeping multi-GPU DataParallel and checkpoint resume.
+- Controlled stop never labels an incomplete epoch as completed.
+- Reduced animated progress-bar height from 10 to 6 pixels.
+- CLI switches `--manual` and `--autonomous`.
+
+### Inference
+
+- Streaming file traversal, callback-based CSV append, bounded batch summaries
+  and reduced temporary confidence-map allocations.
+- Full-image arrays are scoped to one worker processing call, with no
+  long-lived image collection in the GUI/controller.
+
+### Documentation and verification
+
+- Preserved all 438 searchable trainer parameter values, default and schema
+  range explanations; introduced a cross-page offline index.
+- Added practical guides for training strategy, CNN/loss comparison, Resume,
+  and task-specific applications.
+- Added specific tests for runtime controls, streaming and guide integrity.
+
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 ## [1.3.0] - 2026-08-26
 
 ### Added

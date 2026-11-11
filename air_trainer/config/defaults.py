@@ -1,15 +1,28 @@
+<<<<<<< HEAD
 """Default configuration for AIR Suite v1.3.1."""
+=======
+"""Default configuration for AIR Suite v2.0.1."""
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
 from __future__ import annotations
 
 from typing import Any, Dict
 
+<<<<<<< HEAD
+=======
+from air_core.gui.appearance import apply_appearance, DARK_COLORS, BRIGHT_COLORS
+
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 from air_trainer.version import APP_VERSION
 
 
 def default_configuration() -> Dict[str, Any]:
     """Return a complete, JSON-serializable configuration."""
+<<<<<<< HEAD
     return {
+=======
+    configuration = {
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         "application": {
             "version": APP_VERSION,
             "continuous_training": True,
@@ -232,7 +245,11 @@ def default_configuration() -> Dict[str, Any]:
             "metric_history": 120,
             "system_row_height": 112,
             "loss_log_scale": False,
+<<<<<<< HEAD
             "progress_height": 10,
+=======
+            "progress_height": 6,
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             "progress_interval_ms": 18,
             "progress_scanner_fraction": 0.10,
             "progress_glow_segments": 11,
@@ -243,6 +260,14 @@ def default_configuration() -> Dict[str, Any]:
             "validation_graph_min_height": 210,
             "hyperparameter_graph_min_height": 180,
         },
+<<<<<<< HEAD
+=======
+        "appearance": {
+            "mode": "system",
+            "dark_colors": dict(DARK_COLORS),
+            "bright_colors": dict(BRIGHT_COLORS),
+        },
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         "colors": {
             "background": "#0b111a",
             "panel": "#121b28",
@@ -268,3 +293,7 @@ def default_configuration() -> Dict[str, Any]:
             "hyperparameter_curve": "#60a5fa",
         },
     }
+<<<<<<< HEAD
+=======
+    return apply_appearance(configuration)
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)

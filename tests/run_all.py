@@ -18,6 +18,15 @@ COMPACT_TESTS: Sequence[str] = (
     "batch_probe_isolation_test.py",
     "adaptive_strategy_test.py",
     "shared_core_test.py",
+<<<<<<< HEAD
+=======
+    "v2_training_controls_test.py",
+    "v201_batch_theme_test.py",
+    "v201_docs_test.py",
+    "v201_gui_controls_test.py",
+    "v2_streaming_test.py",
+    "v2_documentation_test.py",
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     "training_performance_v130_test.py",
     "smoke_test.py",
     "documentation_test.py",

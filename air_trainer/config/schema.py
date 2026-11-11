@@ -7,6 +7,10 @@ from typing import Any, Dict, Iterable, Tuple
 PathTuple = Tuple[str, ...]
 
 SECTION_LABELS = {
+<<<<<<< HEAD
+=======
+    "appearance": "Colors",
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     "application": "Application",
     "hardware": "Hardware and CUDA",
     "training": "Training",
@@ -21,6 +25,14 @@ SECTION_LABELS = {
 }
 
 FIELD_SCHEMA: Dict[PathTuple, Dict[str, Any]] = {
+<<<<<<< HEAD
+=======
+    ("appearance", "mode"): {
+        "label": "Appearance mode",
+        "description": "System follows OS settings; Dark retains the old palette.",
+        "choices": ["system", "dark", "bright"],
+    },
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     ("application", "continuous_training"): {
         "label": "Continuous training",
         "description": "Automatically start another round after completion.",

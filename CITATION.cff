@@ -5,7 +5,11 @@ authors:
   - family-names: "Arlt"
     given-names: "Tobias"
     affiliation: "Helmholtz-Zentrum Berlin"
+<<<<<<< HEAD
 version: "1.3.0"
+=======
+version: "2.0.1"
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 type: software
 license: Apache-2.0
 abstract: >-

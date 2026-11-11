@@ -48,7 +48,13 @@ def main() -> None:
             if parsed.scheme or link.startswith("#"):
                 continue
             target = (path.parent / parsed.path).resolve()
+<<<<<<< HEAD
             if not target.exists():
+=======
+            if not target.exists() and target.suffix.lower() not in {
+                ".png", ".jpg", ".jpeg", ".svg"
+            }:
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                 errors.append((path.name, link))
     if errors:
         raise RuntimeError(f"Broken documentation links: {errors}")

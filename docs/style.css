@@ -298,3 +298,14 @@ footer {
   border-radius: 7px;
   background: rgba(59, 130, 246, 0.15);
 }
+<<<<<<< HEAD
+=======
+
+.air-global-search {padding: 10px 8px 12px;}
+.air-global-search .search-box {width:100%;min-width:0;font-size:12px;}
+.air-search-results {max-height:240px;overflow-y:auto;display:grid;gap:4px;}
+.air-search-results a {display:block;font-size:11px;word-break:break-word;padding:5px 7px; border-radius:5px;}
+.air-search-results a:hover {background:rgba(100,170,220,.12);}
+.guide-steps li {margin-bottom:10px;line-height:1.6;}
+.tip {border-left:3px solid #4389b9;padding:12px 16px;margin:14px 0;background:rgba(65,135,190,.08);}
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)

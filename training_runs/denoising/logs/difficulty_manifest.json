@@ -1,0 +1,282 @@
+{
+    "existing::denoise_sample_00001_img0010": {
+        "ema_loss": 1.351239750566188,
+        "last_loss": 1.198906421661377,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00007_img0008": {
+        "ema_loss": 1.2722601021102133,
+        "last_loss": 1.129746437072754,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00007_img0004": {
+        "ema_loss": 1.368919099523135,
+        "last_loss": 1.2018725872039795,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0005": {
+        "ema_loss": 1.2335611668520732,
+        "last_loss": 1.109217882156372,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00007_img0010": {
+        "ema_loss": 1.1967486532593874,
+        "last_loss": 1.1595392227172852,
+        "observations": 13,
+        "last_round": 19,
+        "updated_at": "2026-11-11T09:41:04"
+    },
+    "existing::denoise_sample_00007_img0002": {
+        "ema_loss": 1.2579615563714497,
+        "last_loss": 1.117173194885254,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00004_img0016": {
+        "ema_loss": 1.3885362652549877,
+        "last_loss": 1.237916111946106,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0002": {
+        "ema_loss": 1.1287269675545228,
+        "last_loss": 1.009272813796997,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00004_img0003": {
+        "ema_loss": 1.2517105253373435,
+        "last_loss": 1.0890886783599854,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00007_img0007": {
+        "ema_loss": 1.2289923723870917,
+        "last_loss": 1.0893148183822632,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00007_img0005": {
+        "ema_loss": 1.1587616582367832,
+        "last_loss": 1.0183595418930054,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00007_img0011": {
+        "ema_loss": 1.1511847059945253,
+        "last_loss": 1.029198169708252,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0012": {
+        "ema_loss": 1.1087206262157068,
+        "last_loss": 0.987060010433197,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0019": {
+        "ema_loss": 1.1299407690086056,
+        "last_loss": 1.0055911540985107,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0008": {
+        "ema_loss": 2.4178792595863343,
+        "last_loss": 1.8807241916656494,
+        "observations": 2,
+        "last_round": 2,
+        "updated_at": "2026-11-11T09:35:18"
+    },
+    "existing::denoise_sample_00007_img0012": {
+        "ema_loss": 1.3112790413614845,
+        "last_loss": 1.1642451286315918,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0013": {
+        "ema_loss": 1.091535060930061,
+        "last_loss": 0.9802371263504028,
+        "observations": 17,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0016": {
+        "ema_loss": 1.8830643552541735,
+        "last_loss": 1.1180322170257568,
+        "observations": 3,
+        "last_round": 17,
+        "updated_at": "2026-11-11T09:40:22"
+    },
+    "existing::denoise_sample_00004_img0006": {
+        "ema_loss": 1.2980971764483453,
+        "last_loss": 1.1470798254013062,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0009": {
+        "ema_loss": 1.204284854267077,
+        "last_loss": 1.0666594505310059,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00007_img0009": {
+        "ema_loss": 1.27441746322131,
+        "last_loss": 1.133971095085144,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0011": {
+        "ema_loss": 1.3617785215361784,
+        "last_loss": 1.0764143466949463,
+        "observations": 9,
+        "last_round": 10,
+        "updated_at": "2026-11-11T09:38:01"
+    },
+    "existing::denoise_sample_00004_img0007": {
+        "ema_loss": 1.1225183262953053,
+        "last_loss": 0.9926807880401611,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0000": {
+        "ema_loss": 1.10732110523973,
+        "last_loss": 0.9853163361549377,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0017": {
+        "ema_loss": 1.1135695178815759,
+        "last_loss": 0.9955376982688904,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0003": {
+        "ema_loss": 1.1125595608526928,
+        "last_loss": 0.986723780632019,
+        "observations": 15,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00004_img0000": {
+        "ema_loss": 1.3832918666567213,
+        "last_loss": 1.2224308252334595,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00004_img0009": {
+        "ema_loss": 1.2837443449703256,
+        "last_loss": 1.144636631011963,
+        "observations": 20,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0015": {
+        "ema_loss": 2.0914766788482666,
+        "last_loss": 2.0914766788482666,
+        "observations": 1,
+        "last_round": 1,
+        "updated_at": "2026-11-11T09:34:56"
+    },
+    "existing::denoise_sample_00004_img0011": {
+        "ema_loss": 1.106504673709424,
+        "last_loss": 0.9776815176010132,
+        "observations": 16,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0014": {
+        "ema_loss": 1.6442650554180145,
+        "last_loss": 1.4419957399368286,
+        "observations": 4,
+        "last_round": 4,
+        "updated_at": "2026-11-11T09:36:00"
+    },
+    "existing::denoise_sample_00001_img0004": {
+        "ema_loss": 1.1728329586617485,
+        "last_loss": 1.03233802318573,
+        "observations": 16,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00004_img0013": {
+        "ema_loss": 1.244400182676168,
+        "last_loss": 1.0975391864776611,
+        "observations": 19,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00004_img0008": {
+        "ema_loss": 1.1855823496607298,
+        "last_loss": 1.0560778379440308,
+        "observations": 19,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00007_img0006": {
+        "ema_loss": 1.1362130179715502,
+        "last_loss": 1.0093656778335571,
+        "observations": 18,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0006": {
+        "ema_loss": 1.1431151075271746,
+        "last_loss": 1.0136948823928833,
+        "observations": 18,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00001_img0023": {
+        "ema_loss": 1.1601413741019297,
+        "last_loss": 1.0364298820495605,
+        "observations": 15,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    },
+    "existing::denoise_sample_00004_img0005": {
+        "ema_loss": 1.2567768096923828,
+        "last_loss": 1.2567768096923828,
+        "observations": 1,
+        "last_round": 5,
+        "updated_at": "2026-11-11T09:36:21"
+    },
+    "existing::denoise_sample_00007_img0001": {
+        "ema_loss": 1.2470889049768448,
+        "last_loss": 1.0603656768798828,
+        "observations": 3,
+        "last_round": 10,
+        "updated_at": "2026-11-11T09:38:01"
+    },
+    "existing::denoise_sample_00001_img0021": {
+        "ema_loss": 1.1588081515546476,
+        "last_loss": 1.027565836906433,
+        "observations": 11,
+        "last_round": 20,
+        "updated_at": "2026-11-11T09:41:23"
+    }
+}

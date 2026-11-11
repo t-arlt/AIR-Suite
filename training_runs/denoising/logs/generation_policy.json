@@ -1,0 +1,9 @@
+{
+    "updated_at": "2026-11-11T09:41:23",
+    "round": 20,
+    "difficulty": 0.09000000000000001,
+    "hard_sample_count": 32,
+    "white_std_mean": 0.06195858185164795,
+    "pink_std_mean": 0.020254418089709784,
+    "hot_density_mean": 0.0002105828009410004
+}

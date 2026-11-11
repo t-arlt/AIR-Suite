@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # AIR Suite v1.3.1
+=======
+# AIR Suite v2.0.1
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
 <small>Autonomous Image Restoration</small>
 
@@ -8,10 +12,17 @@
 AIR Suite combines model development and production inference for
 restoration of grayscale TIFF tomography data:
 
+<<<<<<< HEAD
 - **AIR Trainer v1.3.1** trains and compares restoration CNNs using paired
   data, synthetic generators, selectable loss functions, adaptive training,
   checkpoint provenance, CUDA and multi-GPU execution.
 - **AIR Inference Studio & Batch Processor v1.3.1** ranks compatible Trainer
+=======
+- **AIR Trainer v2.0.1** trains and compares restoration CNNs using paired
+  data, synthetic generators, selectable loss functions, adaptive training,
+  checkpoint provenance, CUDA and multi-GPU execution.
+- **AIR Inference Studio & Batch Processor v2.0.1** ranks compatible Trainer
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
   checkpoints, previews one selected model, and applies it recursively to
   complete TIFF folder trees.
 - **AIR Core** supplies the task contracts, plug-in registry, TIFF handling,
@@ -23,8 +34,27 @@ using different network definitions, task semantics or preprocessing rules.
 New checkpoints store the exact model-input normalization used during
 training and a human-readable sidecar manifest.
 
+<<<<<<< HEAD
 <img src="suite_icon.png" width="444" alt="ICON">
 
+=======
+## Automatic batch sizing (v2.0.1)
+
+The Trainer main panel offers an **Automatic batch sizing** switch
+independent of **Autonomous training**. Every CPU/CUDA training start or
+resume evaluates its batch safety (isolated CUDA probes for GPU training).
+With runtime sizing OFF, the selected batch remains unchanged by automatic
+VRAM adaptation across rounds; the live log records calibration and state.
+Explicit manual batch changes remain available between epochs, and emergency
+CUDA OOM handling can still lower unsafe batches.
+
+The Inference GUI provides its own switch. OFF uses a matching cached tile
+batch or the configured fallback without starting new probe processes.
+
+Launcher, Trainer and Inference support **System** (default), **Dark** and
+**Bright** appearance modes. See `docs/imprint.html` for licenses, citation,
+institutional contact details and a related tomography article DOI.
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
 ## AIR Suite launcher
 
@@ -49,6 +79,30 @@ and missing components in red. The launcher does not import PyTorch and does
 not create a CUDA context. Preferences control startup checks, hardware refresh
 and whether the launcher remains open after starting a component.
 
+<<<<<<< HEAD
+=======
+## What's new in AIR Suite v2.0.1
+
+- Shared `air_core.training_controls` contract for process-safe GUI and worker
+  control snapshots, without importing PyTorch or CUDA into Tkinter.
+- A main-screen **Autonomous training** checkbox. When disabled, live manual
+  **learning rate**, **weight decay**, and **batch per GPU** controls appear.
+  Changes are applied at **epoch boundaries**, not in the middle of a batch.
+- Controlled stop preserves the previous **completed** checkpoint rather than
+  overwriting it with a partially trained epoch. Resume loads this checkpoint.
+- The Python headless Trainer supports `--manual` and `--autonomous`.
+- Inference runs use streaming TIFF discovery and immediate CSV append; they
+  do not accumulate all processed image rows in the parent process.
+- Cross-page offline parameter search in the English HTML documentation;
+  original tabular parameter filters and explanations are retained.
+- Reduced progress-bar height, retaining the existing animated design.
+
+**Compatibility:** The five `net_*.py` architectures and the ten existing loss
+plug-ins are retained. The original plugin paths remain available. Note that
+strict interruption and live-control behavior should be validated on the
+Windows/CUDA target systems before publishing a production release.
+
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 ## Main capabilities
 
 ### AIR Trainer
@@ -222,6 +276,10 @@ Important sections:
 - [Inference outputs and provenance](docs/inference_outputs.html)
 - [CUDA, multi-GPU and headless operation](docs/cuda_headless.html)
 - [Adding plug-ins](docs/extending.html)
+<<<<<<< HEAD
+=======
+- [Changelog](docs/changelog.html)
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
 ## Scope and scientific responsibility
 
@@ -230,3 +288,17 @@ include model ensembles, automatic video creation or a dry-run estimator.
 Restored images must be validated on representative experimental data. A
 visually plausible output is not evidence that phase boundaries, small
 structures or gray values are physically correct.
+<<<<<<< HEAD
+=======
+
+## Streaming and result history
+
+In version 2, the production inference controller does not retain a per-image
+`rows` list. The `InferenceRunResult.rows` compatibility field is intentionally
+empty for folder runs; retrieve per-image records from the append-only
+`inference_log.csv`. Single-image previews retain their one-row result.
+
+Original checkpoints and generated datasets are not migrated or modified
+by installation. AIR Suite v2 should be tested on a **copy** of active
+training output folders before replacing existing workflows.
+>>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
