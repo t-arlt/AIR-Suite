@@ -199,16 +199,17 @@ Open [`docs/index.html`](docs/index.html).
 
 ## Imprint, citation and licenses
 **Author:**
-Tobias Arlt  
+	Tobias Arlt  
 **Institution:**
-Helmholtz-Zentrum Berlin für Materialien und Energie (HZB)
-Hahn-Meitner-Platz 1
-14109 Berlin, Germany
+	Helmholtz-Zentrum Berlin für Materialien und Energie (HZB)
+	Hahn-Meitner-Platz 1
+	14109 Berlin
+	Germany
 
 **How to cite:**
-Arlt, T. (2026). AIR Suite: Autonomous Image Restoration (Version 2.0.1) [Computer software].
-DOI: 
-https://github.com/t-arlt/AIR-Suite
+	Arlt, T. (2026). AIR Suite: Autonomous Image Restoration (Version 2.0.1) [Computer software].
+	DOI: 
+	https://github.com/t-arlt/AIR-Suite
 
 **Licenses:**
 - Software: Apache License 2.0. See the repository LICENSE and Apache-2.0 terms.
