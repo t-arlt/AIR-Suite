@@ -14,11 +14,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence
 from air_inference.batch_probe import determine_batch_per_gpu
 from air_inference.files import (
     default_output_root,
-<<<<<<< HEAD
-    discover_tiffs,
-=======
     count_tiffs,
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     ensure_safe_output_root,
     output_paths_for_image,
 )
@@ -125,11 +121,7 @@ class InferenceRunResult:
     processed: int
     skipped: int
     failed: int
-<<<<<<< HEAD
-    rows: List[Dict[str, Any]]
-=======
     rows: List[Dict[str, Any]]  # Preview only; batch data remains on disk.
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
 
 class InferenceController:
@@ -177,10 +169,7 @@ class InferenceController:
     def _run_worker(
         self,
         payload: Dict[str, Any],
-<<<<<<< HEAD
-=======
         on_result: Optional[Callable[[Dict[str, Any]], None]] = None,
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     ) -> Dict[str, Any]:
         message_queue = self.context.Queue()
         self.stop_event = self.context.Event()
@@ -207,15 +196,10 @@ class InferenceController:
                     continue
                 if message_type == "result":
                     row = dict(message_payload)
-<<<<<<< HEAD
-                    rows.append(row)
-                    outcome["rows"] = rows
-=======
                     if on_result is None:
                         rows.append(row)
                     else:
                         on_result(row)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                 elif message_type == "failed":
                     outcome.update(dict(message_payload))
                 elif message_type == "finished":
@@ -302,14 +286,6 @@ class InferenceController:
             self.configuration,
         )
         output_abs = ensure_safe_output_root(input_abs, selected_output)
-<<<<<<< HEAD
-        files = discover_tiffs(
-            input_abs,
-            recursive=bool(self.configuration["application"].get("recursive", True)),
-            excluded_roots=[output_abs],
-        )
-        if not files:
-=======
         recursive = bool(
             self.configuration["application"].get("recursive", True)
         )
@@ -317,7 +293,6 @@ class InferenceController:
             input_abs, recursive=recursive, excluded_roots=[output_abs]
         )
         if file_count == 0:
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             raise RuntimeError("No TIFF files were found in the input folder.")
         run_id = new_run_id()
         selection_profile = str(
@@ -347,11 +322,7 @@ class InferenceController:
             model_record=model.to_dict(),
             configuration=self.configuration,
             gpu_ids=list(gpu_ids),
-<<<<<<< HEAD
-            file_count=len(files),
-=======
             file_count=file_count,
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             selection_profile=selection_profile,
         )
         if manifest_enabled:
@@ -421,11 +392,6 @@ class InferenceController:
         }
         if manifest_enabled:
             write_json_atomic(manifest_path, manifest)
-<<<<<<< HEAD
-        rows: List[Dict[str, Any]] = []
-        logged_inputs = set()
-        retries = 0
-=======
         processed_count = 0
         skipped_count = 0
         retries = 0
@@ -443,7 +409,6 @@ class InferenceController:
             elif status.startswith("skipped"):
                 skipped_count += 1
             self._append_csv(csv_path, row)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         maximum_retries = max(
             0,
             int(self.configuration["application"].get("maximum_retries", 3)),
@@ -456,35 +421,15 @@ class InferenceController:
                     **model.to_dict(),
                     "run_id": run_id,
                 },
-<<<<<<< HEAD
-                "files": files,
-=======
                 "file_count": file_count,
                 "recursive": recursive,
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                 "input_root": input_abs,
                 "output_root": output_abs,
                 "gpu_ids": list(gpu_ids),
                 "batch_per_gpu": batch_per_gpu,
                 "preview_only": False,
             }
-<<<<<<< HEAD
-            outcome = self._run_worker(payload)
-            for row in outcome.get("rows", []):
-                row.setdefault("run_id", run_id)
-                input_path = str(row.get("input_path", ""))
-                if (
-                    input_path in logged_inputs
-                    and row.get("status") == "skipped_existing"
-                ):
-                    continue
-                if row.get("status") == "processed":
-                    logged_inputs.add(input_path)
-                rows.append(row)
-                self._append_csv(csv_path, row)
-=======
             outcome = self._run_worker(payload, on_result=record_result)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             reason = str(outcome.get("reason", "error"))
             if reason in {"complete", "stopped"}:
                 break
@@ -508,21 +453,8 @@ class InferenceController:
                         manifest_path,
                         manifest,
                         status="failed",
-<<<<<<< HEAD
-                        processed=sum(
-                            row.get("status") == "processed"
-                            for row in rows
-                        ),
-                        skipped=sum(
-                            str(row.get("status", "")).startswith(
-                                "skipped"
-                            )
-                            for row in rows
-                        ),
-=======
                         processed=processed_count,
                         skipped=skipped_count,
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                         failed=failure_count,
                     )
                 raise RuntimeError(
@@ -544,16 +476,6 @@ class InferenceController:
             time.sleep(0.5)
         manifest["resolved_execution"]["batch_per_gpu_final"] = batch_per_gpu
         manifest["resolved_execution"]["retry_count"] = retries
-<<<<<<< HEAD
-        processed_count = sum(
-            row.get("status") == "processed" for row in rows
-        )
-        skipped_count = sum(
-            str(row.get("status", "")).startswith("skipped")
-            for row in rows
-        )
-=======
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         if manifest_enabled:
             update_manifest(
                 manifest_path,
@@ -582,11 +504,7 @@ class InferenceController:
             ),
         )
         if bool(self.configuration["application"].get("create_summary_graphs", True)):
-<<<<<<< HEAD
-            save_summary_graphs(rows, summary_png)
-=======
             save_summary_graphs(csv_path, summary_png)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             save_model_ranking_graph(
                 [item.to_dict() for item in (all_models or [model])],
                 ranking_png,
@@ -604,9 +522,5 @@ class InferenceController:
             processed=processed,
             skipped=skipped,
             failed=failure_count,
-<<<<<<< HEAD
-            rows=rows,
-=======
             rows=[],
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         )

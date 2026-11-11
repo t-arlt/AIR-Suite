@@ -1,6 +1,6 @@
 # Contributing to AIR Suite
 
-AIR Suite v1.3.1 contains AIR Trainer, AIR Inference Studio & Batch Processor,
+AIR Suite contains AIR Trainer, AIR Inference Studio & Batch Processor,
 and the shared AIR Core library. Contributions that improve scientific
 quality, reproducibility, stability, documentation or usability are welcome.
 

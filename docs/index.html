@@ -4,14 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
-<<<<<<< HEAD
-  <title>AIR Suite v1.3.1 · Autonomous Image Restoration</title>
-  <link rel="stylesheet" href="style.css">
-=======
-  <title>AIR Suite v2.0.1 · Autonomous Image Restoration</title>
+  <title>AIR Suite v2.0.2 · Autonomous Image Restoration</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="parameter_index.js"></script>
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
   <script defer src="docs.js"></script>
 </head>
 <body>
@@ -20,11 +15,7 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
-<<<<<<< HEAD
-        <strong>AIR Suite v1.3.1</strong>
-=======
-        <strong>AIR Suite v2.0.1</strong>
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+        <strong>AIR Suite v2.0.2</strong>
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
@@ -33,21 +24,14 @@
       <span>Helmholtz-Zentrum Berlin</span>
     </div>
     <nav>
-<<<<<<< HEAD
-=======
       <span class="nav-section">Practical guides</span>
       <a class="nav-link" href="how_to/index.html">Training &amp; model selection tutorials</a>
       <a class="nav-link" href="how_to/resume.html">Resume training</a>
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
       <span class="nav-section">AIR Suite</span>
       <a class="nav-link active" href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
-<<<<<<< HEAD
-      <span class="nav-section">AIR Trainer v1.3.1</span>
-=======
-      <span class="nav-section">AIR Trainer v2.0.1</span>
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+      <span class="nav-section">AIR Trainer v2.0.2</span>
       <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link " href="operation.html">Trainer operation</a>
       <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
@@ -68,23 +52,14 @@
       <a class="nav-link " href="extending.html">Add your own plug-ins</a>
       <a class="nav-link " href="troubleshooting.html">Troubleshooting</a>
       <a class="nav-link " href="changelog.html">Changelog</a>
-<<<<<<< HEAD
-    </nav>
-=======
     <a class="nav-link" href="imprint.html">Imprint &amp; citation</a></nav>
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 </aside>
   <main class="content">
     <header class="page-header">
       <div>
         <p class="eyebrow">Autonomous Image Restoration</p>
-<<<<<<< HEAD
-        <h1>AIR Suite v1.3.1</h1>
-        <p class="lead">AIR Trainer v1.3.1 and AIR Inference Studio & Batch Processor in one shared, plug-in compatible project.</p>
-=======
-        <h1>AIR Suite v2.0.1</h1>
-        <p class="lead">AIR Trainer v2.0.1 and AIR Inference Studio & Batch Processor in one shared, plug-in compatible project.</p>
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+        <h1>AIR Suite v2.0.2</h1>
+        <p class="lead">AIR Trainer v2.0.2 and AIR Inference Studio & Batch Processor in one shared, plug-in compatible project.</p>
         <div class="badges"><span class="badge">Trainer + inference</span><span class="badge">Shared CNN plug-ins</span><span class="badge">CPU · CUDA · multi-GPU</span></div>
       </div>
     </header>
@@ -93,11 +68,7 @@
   <article class="card suite-card">
     <img class="component-icon" src="assets/icon.png" alt="AIR Trainer icon">
     <span class="kicker">Model development</span>
-<<<<<<< HEAD
-    <h3>AIR Trainer v1.3.1</h3>
-=======
-    <h3>AIR Trainer v2.0.1</h3>
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+    <h3>AIR Trainer v2.0.2</h3>
     <p>Generate or index paired TIFF training data, train multiple CNN plug-ins, compare validation performance and save compatible checkpoints.</p>
     <p><a class="button-link" href="trainer_overview.html">Open Trainer documentation</a></p>
   </article>
@@ -111,17 +82,10 @@
 </section>
 
 <h2>One model definition from training to inference</h2>
-<<<<<<< HEAD
-<p>AIR Suite does not duplicate network architectures. Both applications discover the same <code>net_*.py</code> plug-ins under <code>air_trainer/plugins/networks</code>. Checkpoints record the network name, file hash, base-channel count, task, loss, epoch and validation metrics. AIR Inference reconstructs the model from the same plug-in and verifies the stored network hash before loading weights.</p>
-
-<div class="workflow">
-  <div class="step"><strong>Train</strong><br>AIR Trainer v1.3.1</div>
-=======
 <p>AIR Suite does not duplicate network architectures. Both applications discover the same <code>net_*.py</code> plug-ins under <code>air_trainer/plugins/networks</code>. Checkpoints record the network name, file hash, base-channel count, task, loss, epoch and validation metrics. AIR Inference reconstructs the model from the same plug-in and checks the checkpoint architecture signature and model weights for compatibility.</p>
 
 <div class="workflow">
-  <div class="step"><strong>Train</strong><br>AIR Trainer v2.0.1</div>
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+  <div class="step"><strong>Train</strong><br>AIR Trainer v2.0.2</div>
   <div class="arrow">→</div>
   <div class="step"><strong>Rank</strong><br>Validation loss and metadata</div>
   <div class="arrow">→</div>
@@ -149,11 +113,7 @@
 <div class="callout warning"><strong>Scientific scope.</strong> Restoration confidence and no-reference indicators are not ground truth. Quantitative tomography conclusions still require representative validation data, acquisition knowledge and domain-specific plausibility checks.</div>
 
     <footer>
-<<<<<<< HEAD
-      <strong>AIR Suite v1.3.1</strong>
-=======
-      <strong>AIR Suite v2.0.1</strong>
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+      <strong>AIR Suite v2.0.2</strong>
       <span>Autonomous Image Restoration</span>
       <span>Tobias Arlt · Helmholtz-Zentrum Berlin</span>
     </footer>

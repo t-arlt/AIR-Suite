@@ -102,60 +102,6 @@ def save_preview(
 
 
 def save_summary_graphs(
-<<<<<<< HEAD
-    rows: List[Dict[str, Any]],
-    output_path: str,
-) -> None:
-    """Save processing-time and no-reference quality summaries."""
-    successful = [row for row in rows if row.get("status") == "processed"]
-    if not successful:
-        return
-    times = np.asarray(
-        [float(row.get("processing_seconds", 0.0)) for row in successful]
-    )
-    confidence = np.asarray(
-        [float(row.get("confidence_mean", 0.0)) for row in successful]
-    )
-    corrections = np.asarray(
-        [
-            float(row.get("correction_mae_normalized", 0.0))
-            for row in successful
-        ]
-    )
-    edge_ratio = np.asarray(
-        [float(row.get("edge_retention_ratio", 0.0)) for row in successful]
-    )
-    indices = np.arange(1, len(successful) + 1)
-    figure = plt.figure(figsize=(12, 8), dpi=140)
-    axis_time = figure.add_subplot(2, 2, 1)
-    axis_time.plot(indices, times, marker="o", linewidth=1.2)
-    axis_time.set_title("Processing time per image")
-    axis_time.set_xlabel("Image index")
-    axis_time.set_ylabel("Seconds")
-    axis_time.grid(True, alpha=0.3)
-
-    axis_confidence = figure.add_subplot(2, 2, 2)
-    axis_confidence.plot(indices, confidence, marker="o", linewidth=1.2)
-    axis_confidence.set_ylim(0.0, 1.0)
-    axis_confidence.set_title("Mean network confidence")
-    axis_confidence.set_xlabel("Image index")
-    axis_confidence.grid(True, alpha=0.3)
-
-    axis_correction = figure.add_subplot(2, 2, 3)
-    axis_correction.hist(corrections, bins=min(20, max(5, len(corrections))))
-    axis_correction.set_title("Normalized correction magnitude")
-    axis_correction.set_xlabel("Mean absolute correction")
-    axis_correction.set_ylabel("Images")
-    axis_correction.grid(True, alpha=0.3)
-
-    axis_edge = figure.add_subplot(2, 2, 4)
-    axis_edge.axhline(1.0, linewidth=1.0, linestyle="--")
-    axis_edge.plot(indices, edge_ratio, marker="o", linewidth=1.2)
-    axis_edge.set_title("Edge-retention ratio")
-    axis_edge.set_xlabel("Image index")
-    axis_edge.grid(True, alpha=0.3)
-
-=======
     rows: Any,
     output_path: str,
 ) -> None:
@@ -246,7 +192,6 @@ def save_summary_graphs(
     axis.set_title("Edge-retention ratio")
     axis.set_xlabel("Image index")
     axis.grid(True, alpha=0.3)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     figure.tight_layout()
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
     figure.savefig(output_path)

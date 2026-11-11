@@ -15,13 +15,7 @@ from typing import Any, Dict, List, Optional, Sequence
 import numpy as np
 
 from air_inference.api import InferenceEngine
-<<<<<<< HEAD
-from air_inference.config.manager import load_configuration
-=======
-from air_inference.config.manager import (
-    load_configuration, save_json_atomic,
-)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+from air_inference.config.manager import load_configuration, save_json_atomic
 from air_inference.config.paths import (
     default_parameter_file,
     documentation_root,
@@ -38,12 +32,13 @@ from air_core.selection import (
     get_selection_profile,
     list_selection_profiles,
 )
-from air_inference.version import APP_NAME, APP_SUBTITLE, APP_VERSION
+from air_inference.version import APP_NAME, APP_VERSION
 from air_core.system_metrics import (
     available_gpu_descriptions,
     collect_system_metrics,
 )
 from air_core.gui.graphs import MetricGraph, MultiMetricGraph
+from air_core.gui.appearance import apply_launcher_appearance
 from air_core.gui.style import apply_ttk_theme
 from air_core.gui.widgets import KnightRiderProgressBar
 
@@ -90,6 +85,7 @@ class InferenceApp:
         self.root = root
         self.parameter_file = parameter_file
         self.configuration = load_configuration(parameter_file)
+        apply_launcher_appearance(self.configuration)
         self.messages: queue.Queue = queue.Queue()
         self.closing = False
         self.models: List[ModelRecord] = []
@@ -113,13 +109,10 @@ class InferenceApp:
             index: tk.BooleanVar(value=True)
             for index, _name in self.available_gpus
         }
-<<<<<<< HEAD
-=======
         self.auto_batch_var = tk.BooleanVar(
             value=bool(self.configuration["hardware"]["auto_batch"]
                        .get("enabled", True))
         )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self.gpu_lock = threading.Lock()
         self.selected_gpu_ids = sorted(self.gpu_vars)
 
@@ -155,7 +148,7 @@ class InferenceApp:
         self.preview_index_var = tk.StringVar(value="0 / 0")
 
         gui = self.configuration["gui"]
-        self.root.title(f"{APP_NAME} v{APP_VERSION}")
+        self.root.title(APP_NAME)
         self.root.geometry(f"{gui['window_width']}x{gui['window_height']}")
         self.root.minsize(gui["minimum_width"], gui["minimum_height"])
         apply_ttk_theme(self.root, self.configuration)
@@ -204,19 +197,9 @@ class InferenceApp:
         self.header_icon.grid(row=0, column=0, rowspan=2, padx=(0, 10))
         self.ttk.Label(
             header,
-            text=f"{APP_NAME} v{APP_VERSION}",
+            text=APP_NAME,
             style="CompactTitle.TLabel",
         ).grid(row=0, column=1, sticky="sw")
-        self.ttk.Label(
-            header,
-            text=APP_SUBTITLE,
-            style="CompactSub.TLabel",
-        ).grid(row=1, column=1, sticky="nw")
-        self.ttk.Label(
-            header,
-            textvariable=self.status_var,
-            style="Status.TLabel",
-        ).grid(row=0, column=2, rowspan=2, sticky="e", padx=(12, 8))
         self.ttk.Button(
             header,
             text="Help",
@@ -346,15 +329,12 @@ class InferenceApp:
             style="Danger.TButton",
         )
         self.stop_button.pack(fill="x", pady=(6, 0))
-<<<<<<< HEAD
-=======
         self.ttk.Checkbutton(
             actions,
             text="Automatic batch sizing",
             variable=self.auto_batch_var,
             command=self._auto_batch_changed,
         ).pack(anchor="w", pady=(6, 0))
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self.ttk.Button(
             actions,
             text="Open output",
@@ -1152,8 +1132,6 @@ class InferenceApp:
         if not self.closing:
             self.root.after(100, self._poll_messages)
 
-<<<<<<< HEAD
-=======
     def _auto_batch_changed(self) -> None:
         enabled = bool(self.auto_batch_var.get())
         self.configuration["hardware"]["auto_batch"][
@@ -1170,7 +1148,6 @@ class InferenceApp:
                "configured tile batch; no new calibration.")
         )
 
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     def open_settings(self) -> None:
         InferenceSettingsDialog(
             self.root,
@@ -1181,26 +1158,20 @@ class InferenceApp:
 
     def _settings_saved(self, configuration: Dict[str, Any]) -> None:
         self.configuration = configuration
-<<<<<<< HEAD
-=======
         self.auto_batch_var.set(bool(configuration["hardware"]
             ["auto_batch"].get("enabled", True)))
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         apply_ttk_theme(self.root, configuration)
         self.header_icon.apply_theme(configuration)
         self.preview.apply_theme(configuration)
         self.progress.apply_theme(configuration)
         for graph in self.metric_graphs.values():
             graph.apply_theme(configuration)
-<<<<<<< HEAD
-=======
         for widget in (self.model_info, self.log_widget):
             widget.configure(
                 background=configuration["colors"]["log_background"],
                 foreground=configuration["colors"]["text"],
                 insertbackground=configuration["colors"]["text"],
             )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self._append_log("Inference settings saved and applied.")
 
     def open_help(self) -> None:

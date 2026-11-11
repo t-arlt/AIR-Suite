@@ -121,12 +121,8 @@ def select_base_channels(
     """Select a stable model width from the smallest selected GPU."""
     scaling = configuration["adaptive"]["network_scaling"]
     fixed = max(4, int(configuration["training"]["base_channels"]))
-<<<<<<< HEAD
-    if str(scaling.get("mode", "fixed")) != "auto_vram":
-=======
     if (not bool(configuration["adaptive"].get("enabled", True))
             or str(scaling.get("mode", "fixed")) != "auto_vram"):
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         state["base_channels"] = fixed
         return fixed
     locked = bool(scaling.get("lock_after_first_selection", True))
@@ -562,13 +558,9 @@ def update_after_round(
 
     difficulty_settings = adaptive["difficulty"]
     difficulty = float(state.get("difficulty", difficulty_settings["initial"]))
-<<<<<<< HEAD
-    if bool(difficulty_settings.get("enabled", True)):
-=======
     if bool(adaptive.get("enabled", True)) and bool(
         difficulty_settings.get("enabled", True)
     ):
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         regression = float(schedule.get("regression_relative_threshold", 0.02))
         strong = float(schedule.get("strong_relative_improvement", 0.02))
         plateau_rounds = max(1, int(schedule.get("plateau_rounds", 2)))
@@ -595,14 +587,10 @@ def update_after_round(
 
     rollback_networks: List[str] = []
     network_states = state.setdefault("network_states", {})
-<<<<<<< HEAD
-    mode = str(adaptive["hyperparameters"].get("mode", "off"))
-=======
     mode = (
         str(adaptive["hyperparameters"].get("mode", "off"))
         if bool(adaptive.get("enabled", True)) else "off"
     )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     interval = max(
         1,
         int(adaptive["hyperparameters"].get("interval_rounds", 1)),

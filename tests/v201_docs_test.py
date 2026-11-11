@@ -1,4 +1,4 @@
-"""AIR Suite v2.0.1 documentation, imprint and searchable parameters."""
+"""AIR Suite v2.0.2 documentation, imprint and searchable parameters."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from air_trainer.config.manager import iter_leaf_values
+from air_trainer.config.defaults import default_configuration
 
 
 class DocumentParser(HTMLParser):
@@ -91,7 +92,7 @@ def main() -> None:
         contents = (docs / "how_to" / (page_name + ".html")).read_text(
             encoding="utf-8")
         assert "batch" in contents.lower(), page_name
-    print("AIR Suite 2.0.1 documentation test passed:",
+    print("AIR Suite 2.0.2 documentation test passed:",
           len(entries), "indexed parameters;", len(html_files), "HTML pages.")
 
 

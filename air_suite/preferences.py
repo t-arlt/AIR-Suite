@@ -9,10 +9,7 @@ from typing import Any, Dict
 
 
 DEFAULT_PREFERENCES: Dict[str, Any] = {
-<<<<<<< HEAD
-=======
     "appearance_mode": "system",
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     "check_environment_on_startup": True,
     "auto_refresh_system_information": True,
     "refresh_interval_seconds": 5.0,
@@ -47,11 +44,8 @@ def load_preferences() -> Dict[str, Any]:
         )
     except (TypeError, ValueError):
         values["refresh_interval_seconds"] = 5.0
-<<<<<<< HEAD
-=======
     if values["appearance_mode"] not in ("system", "dark", "bright"):
         values["appearance_mode"] = "system"
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     return values
 
 
@@ -59,11 +53,8 @@ def save_preferences(values: Dict[str, Any]) -> Path:
     """Persist validated launcher preferences."""
     payload = dict(DEFAULT_PREFERENCES)
     payload.update(values)
-<<<<<<< HEAD
-=======
     if payload["appearance_mode"] not in ("system", "dark", "bright"):
         payload["appearance_mode"] = "system"
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     payload["check_environment_on_startup"] = bool(
         payload["check_environment_on_startup"]
     )

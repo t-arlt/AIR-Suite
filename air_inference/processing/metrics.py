@@ -23,31 +23,6 @@ def confidence_from_prediction(
     mask_probability: np.ndarray,
     error_percentile: float,
 ) -> Dict[str, np.ndarray]:
-<<<<<<< HEAD
-    """Estimate confidence from mask entropy and correction magnitude."""
-    mask = np.clip(mask_probability, 0.0, 1.0).astype(np.float32)
-    entropy_proxy = 4.0 * mask * (1.0 - mask)
-    residual = np.abs(restored_normalized - input_normalized).astype(
-        np.float32
-    )
-    finite = residual[np.isfinite(residual)]
-    percentile = float(np.clip(error_percentile, 50.0, 100.0))
-    scale = float(np.percentile(finite, percentile)) if finite.size else 1.0
-    if not np.isfinite(scale) or scale <= 1e-8:
-        scale = 1.0
-    residual_proxy = np.clip(residual / scale, 0.0, 1.0)
-    uncertainty = np.clip(
-        0.65 * entropy_proxy + 0.35 * residual_proxy,
-        0.0,
-        1.0,
-    ).astype(np.float32)
-    confidence = (1.0 - uncertainty).astype(np.float32)
-    return {
-        "confidence": confidence,
-        "uncertainty": uncertainty,
-        "residual": residual,
-    }
-=======
     """Calculate bounded-confidence maps using reusable float32 buffers.
 
     Confidence is a heuristic restoration indicator, not calibrated
@@ -80,7 +55,6 @@ def confidence_from_prediction(
     np.clip(uncertainty, 0.0, 1.0, out=uncertainty)
     confidence = np.subtract(1.0, uncertainty)
     return {"confidence": confidence, "uncertainty": uncertainty}
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
 
 def _ssim_global(reference: np.ndarray, prediction: np.ndarray) -> float:

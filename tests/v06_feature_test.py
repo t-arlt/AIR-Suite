@@ -31,15 +31,10 @@ def main() -> None:
     )
 
     configuration = load_configuration(default_parameter_file())
-<<<<<<< HEAD
-    if configuration["application"]["version"] != "1.3.0":
-        raise RuntimeError("Version 1.3.0 configuration was not loaded.")
-=======
     from air_core.version import SUITE_VERSION
 
     if configuration["application"]["version"] != SUITE_VERSION:
         raise RuntimeError("Unexpected release version in configuration.")
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
     temporary = tempfile.mkdtemp(prefix="air_trainer_v06_features_")
     try:

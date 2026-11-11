@@ -4,21 +4,14 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-<<<<<<< HEAD
-=======
 from air_core.gui.appearance import apply_appearance, DARK_COLORS, BRIGHT_COLORS
 
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 from air_inference.version import APP_VERSION
 
 
 def default_configuration() -> Dict[str, Any]:
     """Return a complete JSON-serializable inference configuration."""
-<<<<<<< HEAD
-    return {
-=======
     configuration = {
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         "application": {
             "version": APP_VERSION,
             "recursive": True,
@@ -118,14 +111,11 @@ def default_configuration() -> Dict[str, Any]:
             "thumbnail_size": 86,
             "preview_zoom_step": 1.20,
         },
-<<<<<<< HEAD
-=======
         "appearance": {
             "mode": "system",
             "dark_colors": dict(DARK_COLORS),
             "bright_colors": dict(BRIGHT_COLORS),
         },
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         "colors": {
             "background": "#0b111a",
             "panel": "#121b28",
@@ -150,7 +140,5 @@ def default_configuration() -> Dict[str, Any]:
             "progress_core": "#fa5b3e",
         },
     }
-<<<<<<< HEAD
-=======
     return apply_appearance(configuration)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+

@@ -37,7 +37,7 @@ from air_trainer.core.plugin_registry import (
 )
 from air_trainer.core.system_metrics import available_gpu_descriptions
 from air_trainer.training.controller import training_controller_process_entry
-from air_trainer.version import APP_CREDIT, APP_NAME, APP_VERSION
+from air_trainer.version import APP_NAME, APP_VERSION
 
 
 def build_argument_parser() -> argparse.ArgumentParser:
@@ -126,8 +126,6 @@ def build_argument_parser() -> argparse.ArgumentParser:
         default="all",
         help="Physical GPU IDs, for example '0,1'; use 'all' or 'cpu'.",
     )
-<<<<<<< HEAD
-=======
     strategy = parser.add_mutually_exclusive_group()
     strategy.add_argument(
         "--manual", action="store_true",
@@ -137,7 +135,6 @@ def build_argument_parser() -> argparse.ArgumentParser:
         "--autonomous", action="store_true",
         help="Enable scientific autonomous adaptation."
     )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     parser.add_argument(
         "--rounds",
         type=int,
@@ -190,7 +187,7 @@ def _print_plugins(
     losses: Sequence[PluginRecord],
     errors: Sequence[str],
 ) -> None:
-    print(f"{APP_NAME} v{APP_VERSION} - {APP_CREDIT}")
+    print(f"{APP_NAME} v{APP_VERSION}")
     _print_plugin_group("Generators", generators)
     _print_plugin_group("CNNs", networks)
     _print_plugin_group("Loss functions", losses)
@@ -447,13 +444,10 @@ def run_headless(arguments: argparse.Namespace) -> int:
 
     configuration = load_configuration(os.path.abspath(arguments.parameter_file))
     _ensure_plugin_parameters(configuration, generators, losses)
-<<<<<<< HEAD
-=======
     if arguments.manual:
         configuration["adaptive"]["enabled"] = False
     if arguments.autonomous:
         configuration["adaptive"]["enabled"] = True
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     if arguments.rounds is not None:
         configuration["application"]["max_training_rounds"] = max(
             0,
@@ -504,10 +498,7 @@ def run_headless(arguments: argparse.Namespace) -> int:
         )
     gpu_ids = _parse_gpu_ids(arguments.gpus)
     options = {
-<<<<<<< HEAD
-=======
         "initialize_training_controls": True,
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         "task": arguments.task,
         "data_mode": arguments.data_mode,
         "work_root": os.path.abspath(arguments.work_root),
@@ -524,7 +515,7 @@ def run_headless(arguments: argparse.Namespace) -> int:
     }
     os.makedirs(options["work_root"], exist_ok=True)
     print(
-        f"{APP_NAME} v{APP_VERSION} · {APP_CREDIT}\n"
+        f"{APP_NAME} v{APP_VERSION}\n"
         f"task={arguments.task}, data_mode={arguments.data_mode}, "
         f"losses={','.join(item.name for item in selected_losses)}, "
         f"GPUs={gpu_ids or 'CPU'}",

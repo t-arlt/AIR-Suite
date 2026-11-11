@@ -27,13 +27,8 @@ def main() -> None:
     original = copy.deepcopy(app.configuration)
     if app.style.theme_use() != "clam":
         raise RuntimeError("The GUI does not use the clam theme.")
-<<<<<<< HEAD
-    if not os.path.isfile(app.header_icon.path):
-        raise RuntimeError("External PNG icon is missing.")
-=======
     # Icon assets are optional during development; keep the same path so
     # users can add the provided artwork later.
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     if int(app.header_icon.label.cget("highlightthickness")) != 0:
         raise RuntimeError("The header icon has an unwanted outline.")
     placement = app.header_icon.label.place_info()

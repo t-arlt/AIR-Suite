@@ -7,7 +7,9 @@ portable ``clam`` theme. No additional GUI dependencies are required.
 from __future__ import annotations
 
 import copy
+import json
 import os
+from pathlib import Path
 import subprocess
 import sys
 from typing import Any, Dict, Mapping, Optional
@@ -37,7 +39,7 @@ DARK_COLORS = {'background': '#0b111a',
 
 BRIGHT_COLORS = {'background': '#fcfdfe',
  'panel': '#ffffff',
- 'panel_alt': '#fcfdfe',
+ 'panel_alt': '#e8f0fa',
  'input': '#ffffff',
  'text': '#1b2b41',
  'muted': '#52667c',
@@ -47,8 +49,8 @@ BRIGHT_COLORS = {'background': '#fcfdfe',
  'accent': '#4585cf',
  'success': '#137547',
  'warning': '#9b5a06',
- 'danger': '#bd3131',
- 'log_background': '#fcfdfe',
+ 'danger': '#d44926',
+ 'log_background': '#f8fbfe',
  'graph_background': '#ffffff',
  'gpu_curve': '#0569a3',
  'vram_curve': '#7648ac',
@@ -171,4 +173,38 @@ def refresh_system_appearance(configuration: Dict[str, Any]) -> bool:
     if configuration.get("colors") == new_colors:
         return False
     configuration["colors"] = copy.deepcopy(new_colors)
+    return True
+
+
+def launcher_appearance_mode() -> Optional[str]:
+    """Return the launcher-selected palette, if a preference was saved.
+
+    AIR_SUITE_THEME is useful for child processes started by the launcher.
+    Direct starts use the same user preference file, without writing into it.
+    """
+    environment_mode = os.environ.get("AIR_SUITE_THEME", "").lower()
+    if environment_mode in MODES:
+        return environment_mode
+    custom_path = os.environ.get("AIR_SUITE_PREFERENCES", "").strip()
+    preference_file = (
+        Path(custom_path).expanduser()
+        if custom_path else Path.home() / ".air_suite" / "launcher_preferences.json"
+    )
+    try:
+        content = json.loads(preference_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return None
+    if not isinstance(content, dict):
+        return None
+    selection = content.get("appearance_mode")
+    return selection if selection in MODES else None
+
+
+def apply_launcher_appearance(configuration: Dict[str, Any]) -> bool:
+    """Use the shared launcher theme for GUI startup, preserving palettes."""
+    selected = launcher_appearance_mode()
+    if selected is None:
+        return False
+    configuration.setdefault("appearance", {})["mode"] = selected
+    apply_appearance(configuration)
     return True

@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-AIR Suite v1.3.1
-=======
 AIR Suite v2.0.1
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 Autonomous Image Restoration
 
 Components:
@@ -21,8 +17,6 @@ the metadata provided in CITATION.cff.
 Third-party software and dependencies used with AIR Suite remain subject to
 their respective licenses and notices. This NOTICE file does not modify or
 replace those third-party terms.
-<<<<<<< HEAD
-=======
 
 Original documentation: CC BY 4.0, as described in docs/DOCUMENTATION_LICENSE.md.
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+

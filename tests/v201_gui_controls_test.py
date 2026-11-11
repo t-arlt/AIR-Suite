@@ -1,4 +1,4 @@
-"""Exercise the v2.0.1 main GUI switches and appearance changes."""
+"""Exercise the v2.0.2 main GUI switches and appearance changes."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def main() -> None:
         bright = copy.deepcopy(trainer.configuration)
         select_appearance(bright, "bright")
         trainer._apply_configuration(bright)
-        assert trainer.root.cget("background") == "#f1f5fa"
+        assert trainer.root.cget("background") == "#fcfdfe"
         trainer.close()
 
         infer_root = tk.Tk()
@@ -53,7 +53,7 @@ def main() -> None:
         bright = copy.deepcopy(inference.configuration)
         select_appearance(bright, "bright")
         inference._settings_saved(bright)
-        assert inference.root.cget("background") == "#f1f5fa"
+        assert inference.root.cget("background") == "#fcfdfe"
         inference.close()
 
         suite_root = tk.Tk()
@@ -69,9 +69,9 @@ def main() -> None:
             tk.StringVar(value="bright"),
         )
         assert launcher.preferences["appearance_mode"] == "bright"
-        assert suite_root.cget("background") == "#f1f5fa"
+        assert suite_root.cget("background") == "#fcfdfe"
         launcher.close()
-    print("AIR Suite 2.0.1 GUI controls and themes passed.")
+    print("AIR Suite 2.0.2 GUI controls and themes passed.")
 
 
 if __name__ == "__main__":

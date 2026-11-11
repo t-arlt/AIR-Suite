@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-<<<<<<< HEAD
-=======
 from air_core.gui.appearance import apply_appearance
 
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 import copy
 import json
 import os
@@ -82,14 +79,11 @@ def ensure_parameter_file(path: str) -> Dict[str, Any]:
         return defaults
     _migrate_legacy_loss_sections(loaded)
     merged = deep_merge(defaults, loaded)
-<<<<<<< HEAD
-=======
     apply_appearance(
         merged,
         legacy_colors=loaded.get("colors")
         if "appearance" not in loaded else None,
     )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     merged["application"]["version"] = APP_VERSION
     if merged != loaded:
         save_json_atomic(path, merged)

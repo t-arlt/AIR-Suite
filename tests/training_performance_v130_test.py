@@ -36,7 +36,10 @@ def main() -> None:
     if int(configuration["generator"].get("num_workers_gen", 0)) < 1:
         raise RuntimeError("The CPU generator pool is disabled.")
 
+    # The test measures the enabled VRAM policy, regardless of the user's
+    # persisted manual/autonomous toggle in config/trainer_parameters.json.
     settings = copy.deepcopy(configuration["adaptive"]["dynamic_batch"])
+    settings["enabled"] = True
     batch, state, changed = initialize_batch_state(
         None,
         "signature-a",

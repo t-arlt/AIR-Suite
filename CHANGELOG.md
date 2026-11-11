@@ -1,19 +1,36 @@
-<<<<<<< HEAD
-# AIR Suite v1.3.1
-
-- Fixed Python 3.9 startup syntax error in the trainer controller caused by a multiline expression inside an f-string in the CUDA retry log path.
-- No training, model, loss, generator, AIR Core, or inference behavior was otherwise changed.
-
-=======
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 # Changelog
 
 All notable AIR changes are documented here. The project uses semantic
 versioning from AIR Suite v1.0.0 onward. Earlier AIR Trainer development stages
 are retained for traceability.
 
-<<<<<<< HEAD
-=======
+
+## [2.0.2] - 2026-11-11
+
+### Source repair and compatibility
+
+- Resolved 226 Git conflict blocks and repaired three manually interleaved
+  Python modules that prevented the supplied v2.0.2 checkout from importing.
+- Centralized author, institution and application versions in
+  `air_core/version.py`; application identity modules are compatibility aliases.
+- Removed legacy credit strings from Trainer console and training logs.
+
+### GUI and appearance
+
+- Simplified Trainer and Inference headers to display only their application
+  names, with existing controls and icons retained.
+- Removed author and institution from the Suite Launcher footer, and aligned
+  version labels for both application cards.
+- Standardized the bright palette between Suite, Trainer and Inference and
+  applied saved launcher theme preferences when either tool starts.
+- Replaced Trainer Settings Apply/Save actions with one Save button that
+  persists, applies and closes the editor.
+
+### Documentation
+
+- Added an AI-assisted development disclosure to the English imprint.
+- Preserved existing image, icon and asset paths and contents.
+
 ## [2.0.1] - 2026-11-11
 
 ### Trainer
@@ -83,7 +100,11 @@ are retained for traceability.
   and task-specific applications.
 - Added specific tests for runtime controls, streaming and guide integrity.
 
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+## AIR Suite v1.3.1
+
+- Fixed Python 3.9 startup syntax error in the trainer controller caused by a multiline expression inside an f-string in the CUDA retry log path.
+- No training, model, loss, generator, AIR Core, or inference behavior was otherwise changed.
+
 ## [1.3.0] - 2026-08-26
 
 ### Added

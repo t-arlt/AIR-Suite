@@ -1,8 +1,8 @@
 {
   "application": "Autonomous Image Restoration Trainer",
-  "version": "06",
-  "credit": "by Dr.T & ChatGPT",
-  "source_base": "Final release version 05",
+  "version": "",
+  "credit": "",
+  "source_base": "",
   "release_created_utc": "2026-07-17T11:25:13Z",
   "major_changes": [
     "Independent ring_artifact training task",

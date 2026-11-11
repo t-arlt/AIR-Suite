@@ -38,8 +38,6 @@
       });
     });
   });
-<<<<<<< HEAD
-=======
 
   // Cross-page search uses a bundled index (no HTTP server required).
   const sidebar = document.querySelector('.sidebar nav');
@@ -73,5 +71,4 @@
     });
   }
 
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 })();

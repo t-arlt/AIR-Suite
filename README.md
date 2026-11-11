@@ -207,7 +207,7 @@ Open [`docs/index.html`](docs/index.html).
 	Germany
 
 **How to cite:**
-	Arlt, T. (2026). AIR Suite: Autonomous Image Restoration (Version 2.0.1) [Computer software].
+	Arlt, T. (2026). AIR Suite: Autonomous Image Restoration (Version 2.0.2) [Computer software].
 	DOI: 
 	https://github.com/t-arlt/AIR-Suite
 

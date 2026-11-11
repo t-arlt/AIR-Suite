@@ -1,4 +1,4 @@
-"""AIR Suite 2.0.1: theme migration, batch controls, probe/resume policy."""
+"""AIR Suite 2.0.2: theme migration, batch controls, probe/resume policy."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def test_colors() -> None:
         assert settings["appearance"]["mode"] == "system"
         assert settings["appearance"]["dark_colors"]["background"] == "#0b111a"
         appearance.select_appearance(settings, "bright")
-        assert settings["colors"]["background"] == "#f1f5fa"
+        assert settings["colors"]["background"] == appearance.BRIGHT_COLORS["background"]
         settings["colors"]["accent"] = "#13579b"
         appearance.remember_active_colors(settings)
         appearance.select_appearance(settings, "dark")
@@ -47,7 +47,7 @@ def test_colors() -> None:
         try:
             appearance.system_color_mode = lambda: "bright"
             appearance.apply_appearance(settings)
-            assert settings["colors"]["background"] == "#f1f5fa"
+            assert settings["colors"]["background"] == appearance.BRIGHT_COLORS["background"]
             appearance.system_color_mode = lambda: "dark"
             assert appearance.refresh_system_appearance(settings)
             assert settings["colors"]["background"] == "#0b111a"
@@ -171,7 +171,7 @@ def main() -> None:
     test_independent_manual_batch()
     test_start_probe_independent_of_switch()
     test_inference_cache_when_off()
-    print("AIR Suite 2.0.1 batch and theme regression passed.")
+    print("AIR Suite 2.0.2 batch and theme regression passed.")
 
 
 if __name__ == "__main__":

@@ -117,36 +117,6 @@ def _required_multiple(module: Any) -> int:
     return 32
 
 
-<<<<<<< HEAD
-def _new_state() -> Dict[str, Any]:
-    return {
-        "epoch": 0,
-        "samples_seen": 0,
-        "optimizer_steps": 0,
-        "training_time_seconds": 0.0,
-        "best_validation": float("inf"),
-        "last_validation": float("inf"),
-        "batch_control_state": {},
-        "history": {
-            "train": [],
-            "validation": [],
-            "psnr": [],
-            "ssim": [],
-            "mae": [],
-            "edge_error": [],
-            "gradient_error": [],
-            "mask_dice": [],
-            "samples_seen": [],
-            "optimizer_steps": [],
-            "batch_per_gpu": [],
-            "samples_per_second": [],
-            "gpu_utilization": [],
-            "vram_peak": [],
-        },
-    }
-
-=======
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
 def _load_json_dict(path: str) -> Dict[str, Any]:
     if not path or not os.path.isfile(path):
@@ -174,14 +144,10 @@ def _load_checkpoint(
     """Load the candidate checkpoint or a compatible legacy network model."""
     from air_trainer.training.checkpoints import strip_module_prefix
 
-<<<<<<< HEAD
-    state = _new_state()
-=======
     from air_trainer.training.checkpoints import new_training_state
 
     state = new_training_state()
     state.pop("loaded_at", None)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     path = paths["latest"]
     legacy = False
     if not os.path.isfile(path):
@@ -973,11 +939,6 @@ def model_training_process_entry(
         last_peak = float("nan")
         last_peak_per_gpu: Dict[str, float] = {}
         last_performance: Dict[str, Any] = {}
-<<<<<<< HEAD
-        batch_settings = configuration["adaptive"]["dynamic_batch"]
-
-        for local_epoch in range(1, epochs + 1):
-=======
         batch_settings = dict(
             configuration["adaptive"]["dynamic_batch"]
         )
@@ -1065,7 +1026,6 @@ def model_training_process_entry(
                         message_queue,
                         f"Manual batch now {batch_per_gpu}/GPU.",
                     )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             if stop_event.is_set():
                 reason = "stopped"
                 break
@@ -1113,13 +1073,10 @@ def model_training_process_entry(
             )
             if stop_event.is_set():
                 sampler.stop()
-<<<<<<< HEAD
-=======
                 # The partial optimizer updates are deliberately discarded
                 # on resume by retaining the previous completed checkpoint.
                 state["epoch"] -= 1
                 interrupted_epoch = True
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                 reason = "stopped"
                 break
             (
@@ -1141,14 +1098,11 @@ def model_training_process_entry(
                 stop_event,
             )
             resource_profile = sampler.stop()
-<<<<<<< HEAD
-=======
             if stop_event.is_set():
                 state["epoch"] -= 1
                 interrupted_epoch = True
                 reason = "stopped"
                 break
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             if local_ids:
                 torch.cuda.synchronize(device)
                 last_peak, last_peak_per_gpu = _peak_vram(
@@ -1161,12 +1115,8 @@ def model_training_process_entry(
                 validation_time,
                 last_peak,
             )
-<<<<<<< HEAD
-            scheduler.step(validation_loss)
-=======
             if not manual:
                 scheduler.step(validation_loss)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             hyperparameters["learning_rate"] = float(
                 optimizer.param_groups[0]["lr"]
             )
@@ -1437,9 +1387,6 @@ def model_training_process_entry(
             torch,
             candidate_name,
         )
-<<<<<<< HEAD
-        _save_checkpoint(torch, final_checkpoint, paths["latest"])
-=======
         if not interrupted_epoch:
             _save_checkpoint(torch, final_checkpoint, paths["latest"])
         else:
@@ -1448,7 +1395,6 @@ def model_training_process_entry(
                 "Controlled stop: incomplete epoch discarded; the last "
                 "completed checkpoint remains available for Resume.",
             )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         safe_queue_put(
             message_queue,
             (

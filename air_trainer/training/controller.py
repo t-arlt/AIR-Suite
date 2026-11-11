@@ -57,7 +57,7 @@ from air_trainer.training.adaptive_strategy import (
 )
 from air_trainer.training.batch_probe import find_safe_batch_plan
 from air_trainer.training.model_worker import model_training_process_entry
-from air_trainer.version import APP_CREDIT, APP_VERSION
+from air_trainer.version import APP_VERSION
 
 
 def _read_control_gpu_ids(
@@ -459,14 +459,11 @@ def training_controller_process_entry(
         snapshot = options.get("configuration")
         if isinstance(snapshot, dict):
             configuration = deep_merge(configuration, snapshot)
-<<<<<<< HEAD
-=======
         from air_core.training_controls import (
             apply_control_configuration,
             control_path,
             read_controls,
         )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         task = str(options["task"])
         from air_core.tasks import get_task_spec
 
@@ -474,8 +471,6 @@ def training_controller_process_entry(
         data_mode = str(options["data_mode"])
         output_paths = build_output_paths(str(options["work_root"]), task)
         ensure_directories(output_paths)
-<<<<<<< HEAD
-=======
         controls_file = control_path(output_paths)
         fallback_controls = {
             "autonomous": bool(configuration["adaptive"]["enabled"]),
@@ -493,7 +488,6 @@ def training_controller_process_entry(
         apply_control_configuration(
             configuration, read_controls(controls_file, fallback_controls)
         )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         existing_dataset_root = str(
             options.get("existing_dataset_root", "")
         ).strip()
@@ -587,7 +581,7 @@ def training_controller_process_entry(
             message_queue,
             (
                 "log",
-                f"Version {APP_VERSION} · {APP_CREDIT}; "
+                f"AIR Trainer v{APP_VERSION}; "
                 f"task={task_spec.display_name}; data_mode={data_mode}; "
                 f"losses={','.join(item.name for item in losses)}.",
             ),
@@ -604,13 +598,10 @@ def training_controller_process_entry(
             configuration["application"].get("continuous_training", True)
         )
         while not stop_event.is_set():
-<<<<<<< HEAD
-=======
             apply_control_configuration(
                 configuration,
                 read_controls(controls_file, fallback_controls),
             )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             requested_gpu_ids = _read_control_gpu_ids(
                 control_queue,
                 current_gpu_ids,
@@ -827,8 +818,6 @@ def training_controller_process_entry(
                         task,
                         round_configuration,
                     )
-<<<<<<< HEAD
-=======
                     candidate_controls = read_controls(
                         controls_file, fallback_controls
                     )
@@ -842,7 +831,6 @@ def training_controller_process_entry(
                             hyperparameters[key] = float(
                                 candidate_controls[key]
                             )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                     effective_configuration = (
                         apply_hyperparameters_to_configuration(
                             round_configuration,
@@ -871,27 +859,10 @@ def training_controller_process_entry(
                         output_paths["cache"],
                         "auto_batch_cache.json",
                     )
-<<<<<<< HEAD
-                    batch_plan = find_safe_batch_plan(
-                        network,
-                        loss_record,
-                        task,
-                        effective_configuration,
-                        current_gpu_ids,
-                        cache_path,
-                        lambda value: safe_queue_put(
-                            message_queue,
-                            ("log", value),
-                        ),
-                    )
-=======
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                     candidate_state = state.setdefault(
                         "network_states",
                         {},
                     ).setdefault(candidate_name, {})
-<<<<<<< HEAD
-=======
                     previous = candidate_state.get(
                         "batch_control_state", {}
                     )
@@ -952,7 +923,6 @@ def training_controller_process_entry(
                             "Automatic runtime adjustment "
                             f"{'ON' if auto_batch_enabled else 'OFF'}.",
                         ))
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                     batch_per_gpu, batch_state, calibration_changed = (
                         initialize_batch_state(
                             candidate_state.get("batch_control_state"),
@@ -975,8 +945,6 @@ def training_controller_process_entry(
                                 "measurements were reset.",
                             ),
                         )
-<<<<<<< HEAD
-=======
                     effective_configuration["adaptive"][
                         "dynamic_batch"
                     ]["enabled"] = (
@@ -986,7 +954,6 @@ def training_controller_process_entry(
                         and auto_batch_enabled
                         and bool(candidate_controls["autonomous"])
                     )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
                     candidate_plan = dict(plan)
                     candidate_plan.update(
                         cumulative_budgets.get(candidate_name, budget)

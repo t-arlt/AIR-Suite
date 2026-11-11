@@ -47,8 +47,6 @@ def discover_tiffs(
     return sorted(files, key=lambda value: os.path.relpath(value, root))
 
 
-<<<<<<< HEAD
-=======
 
 def iter_tiffs(
     input_root: str,
@@ -95,7 +93,6 @@ def count_tiffs(
     return sum(1 for _ in iter_tiffs(input_root, recursive, excluded_roots))
 
 
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 def task_output_prefix(task: str, configuration: Dict[str, object]) -> str:
     """Return the configured task-specific result prefix."""
     output = configuration.get("output", {})

@@ -78,41 +78,24 @@ class MetricGraph:
     def grid(self, **kwargs: Any) -> None:
         self.frame.grid(**kwargs)
 
-<<<<<<< HEAD
     def apply_theme(self, configuration: Dict[str, Any]) -> None:
+        """Apply the palette and preserve the configured history limit."""
         self.configuration = configuration
         maximum = max(10, int(configuration["gui"]["metric_history"]))
         if self.values.maxlen != maximum:
             self.values = deque(self.values, maxlen=maximum)
         colors = configuration["colors"]
-        self.figure.set_facecolor(colors["graph_background"])
-        self.widget.configure(
-            background=colors["graph_background"],
-            highlightthickness=0,
-            borderwidth=0,
-        )
-        self._redraw()
-=======
-    def apply_theme(self, configuration):
-        self.configuration = configuration
-
-        colors = configuration["colors"]
         background = colors["graph_background"]
-
-        self.figure.set_facecolor(background)
         self.figure.patch.set_facecolor(background)
         self.figure.patch.set_alpha(1.0)
         self.axis.set_facecolor(background)
-
         self.widget.configure(
             background=background,
             highlightthickness=0,
             borderwidth=0,
         )
-
         self._redraw()
         self.canvas.draw_idle()
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
     def add_value(self, value: Optional[float]) -> None:
         if value is None or not np.isfinite(value):
@@ -224,6 +207,8 @@ class MultiMetricGraph:
         }
         colors = configuration["colors"]
         self.figure.set_facecolor(colors["graph_background"])
+        self.figure.patch.set_alpha(1.0)
+        self.axis.set_facecolor(colors["graph_background"])
         self.widget.configure(
             background=colors["graph_background"],
             highlightthickness=0,
@@ -360,6 +345,8 @@ class LossGraph:
         self.configuration = configuration
         colors = configuration["colors"]
         self.figure.set_facecolor(colors["graph_background"])
+        self.figure.patch.set_alpha(1.0)
+        self.axis.set_facecolor(colors["graph_background"])
         self.widget.configure(
             background=colors["graph_background"],
             highlightthickness=0,
@@ -484,6 +471,8 @@ class HyperparameterGraph:
         self.configuration = configuration
         colors = configuration["colors"]
         self.figure.set_facecolor(colors["graph_background"])
+        self.figure.patch.set_alpha(1.0)
+        self.axis.set_facecolor(colors["graph_background"])
         self.widget.configure(
             background=colors["graph_background"],
             highlightthickness=0,
@@ -711,6 +700,8 @@ class CandidateParameterGraph:
         self.configuration = configuration
         colors = configuration["colors"]
         self.figure.set_facecolor(colors["graph_background"])
+        self.figure.patch.set_alpha(1.0)
+        self.axis.set_facecolor(colors["graph_background"])
         self.widget.configure(
             background=colors["graph_background"],
             highlightthickness=0,

@@ -38,7 +38,7 @@ def main() -> int:
         return 0
     app = InferenceApp(root, default_parameter_file())
     root.update_idletasks()
-    assert app.root.title().startswith("AIR Inference Studio")
+    assert app.root.title() == "AIR Inference"
     assert app.preview.canvas.winfo_exists()
     assert app.device_var.get() == "CUDA: 0,1"
     assert app._selected_gpu_ids() == [0, 1]

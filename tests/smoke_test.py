@@ -27,17 +27,11 @@ def main() -> None:
         import_plugin_module,
     )
 
-<<<<<<< HEAD
-    configuration = load_configuration(default_parameter_file())
-    if configuration["application"]["version"] != "1.3.0":
-        raise RuntimeError("Version 1.3.0 was not loaded from the parameter file.")
-=======
     from air_core.version import SUITE_VERSION
 
     configuration = load_configuration(default_parameter_file())
     if configuration["application"]["version"] != SUITE_VERSION:
         raise RuntimeError("Unexpected version in the parameter file.")
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     generators, networks, losses, errors = discover_all_plugins(
         [PROJECT_ROOT]
     )

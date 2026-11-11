@@ -49,5 +49,6 @@
     "Image/icon paths retained, missing artwork intentionally tolerated.",
     "The startup/resume isolated calibration policy was verified in isolated mocked CUDA tests; validate on a real NVIDIA system before deployment."
   ],
-  "status": "CPU_AND_GUI_TESTED_HARDWARE_PENDING"
+  "status": "CPU_AND_GUI_TESTED_HARDWARE_PENDING",
+  "note_v202": "Previous verification snapshot; see VALIDATION_v2.0.2.json for current results."
 }

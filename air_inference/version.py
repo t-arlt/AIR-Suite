@@ -1,12 +1,14 @@
-"""Version information for AIR Inference Studio & Batch Processor."""
+"""Compatibility aliases for the canonical AIR Suite project identity."""
 
-from air_core.version import SUITE_VERSION
-
-APP_NAME = "AIR Inference Studio & Batch Processor"
-APP_VERSION = SUITE_VERSION
-APP_SUBTITLE = (
-    "Model Selection and Batch Image Restoration · "
-    "Tobias Arlt, Helmholtz-Zentrum Berlin"
+from air_core.version import (
+    AUTHOR_NAME,
+    INFERENCE_NAME,
+    INSTITUTE_NAME,
+    SUITE_VERSION,
 )
-AUTHOR = "Tobias Arlt"
-ORGANIZATION = "Helmholtz-Zentrum Berlin"
+
+APP_NAME = INFERENCE_NAME
+APP_VERSION = SUITE_VERSION
+APP_SUBTITLE = ""
+AUTHOR = AUTHOR_NAME
+ORGANIZATION = INSTITUTE_NAME

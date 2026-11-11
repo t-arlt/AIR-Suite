@@ -67,11 +67,12 @@ from air_core.gui.graphs import (
     NetworkTrainingParameterGraph,
 )
 from air_trainer.gui.settings import SettingsDialog
+from air_core.gui.appearance import apply_launcher_appearance
 from air_core.gui.style import apply_ttk_theme
 from air_core.gui.widgets import KnightRiderProgressBar
 from air_trainer.gui.widgets import PngHeaderIcon
 from air_trainer.training.controller import training_controller_process_entry
-from air_trainer.version import APP_CREDIT, APP_NAME, APP_TITLE, APP_VERSION
+from air_trainer.version import APP_NAME, APP_TITLE, APP_VERSION
 
 
 class TrainingApp:
@@ -91,6 +92,7 @@ class TrainingApp:
         self.root = root
         self.parameter_path = default_parameter_file()
         self.configuration = load_configuration(self.parameter_path)
+        apply_launcher_appearance(self.configuration)
         self.generators: List[PluginRecord] = []
         self.networks: List[PluginRecord] = []
         self.losses: List[PluginRecord] = []
@@ -99,7 +101,7 @@ class TrainingApp:
         self._ensure_plugin_defaults(save=True)
 
         gui = self.configuration["gui"]
-        self.root.title(APP_TITLE)
+        self.root.title(APP_NAME)
         self.root.geometry(
             f"{int(gui['window_width'])}x{int(gui['window_height'])}"
         )
@@ -170,8 +172,6 @@ class TrainingApp:
         self.loss_vars: Dict[str, Any] = {}
         self.loss_checkbuttons: List[Any] = []
         self.control_widgets: List[Any] = []
-<<<<<<< HEAD
-=======
         training = self.configuration["training"]
         self.autonomous_var = tk.BooleanVar(
             value=bool(self.configuration["adaptive"]["enabled"])
@@ -186,7 +186,6 @@ class TrainingApp:
             value=str(self.configuration["hardware"]["batch_per_gpu"])
         )
         self.runtime_control_path = ""
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
         self._build_widgets()
         self._refresh_task_plugins()
@@ -275,20 +274,11 @@ class TrainingApp:
             text=APP_NAME,
             style="CompactTitle.TLabel",
         ).grid(row=0, column=0, sticky="w")
-        ttk.Label(
-            header,
-            text=f"Version {APP_VERSION} · {APP_CREDIT}",
-            style="CompactSub.TLabel",
-        ).grid(row=1, column=0, sticky="w")
+        
         self.header_icon = PngHeaderIcon(header, self.configuration)
         self.header_icon.place(relx=0.5, rely=0.5, anchor="center")
         if not bool(self.configuration["gui"].get("show_header_icon", True)):
             self.header_icon.place_forget()
-        ttk.Label(
-            header,
-            textvariable=self.status_var,
-            style="Status.TLabel",
-        ).grid(row=0, column=1, rowspan=2, sticky="e", padx=(12, 0))
 
         controls = ttk.Frame(
             container,
@@ -498,8 +488,6 @@ class TrainingApp:
         )
         self.settings_button.pack(fill="x", pady=(5, 0))
 
-<<<<<<< HEAD
-=======
         # Prominent and always-visible strategy controls, separate from
         # the scientific comparison settings and GPU selectors.
         strategy = ttk.LabelFrame(
@@ -543,7 +531,6 @@ class TrainingApp:
         )
         self._refresh_manual_visibility()
 
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         info_card = ttk.Frame(
             container,
             style="Card.TFrame",
@@ -1118,8 +1105,6 @@ class TrainingApp:
 
     def _apply_configuration(self, configuration: Dict[str, Any]) -> None:
         self.configuration = copy.deepcopy(configuration)
-<<<<<<< HEAD
-=======
         training = self.configuration["training"]
         self.autonomous_var.set(bool(self.configuration["adaptive"]["enabled"]))
         self.auto_batch_var.set(bool(self.configuration["hardware"]
@@ -1130,7 +1115,6 @@ class TrainingApp:
             self.configuration["hardware"]["batch_per_gpu"]
         ))
         self._refresh_manual_visibility()
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self.style = apply_ttk_theme(self.root, self.configuration)
         self.progress.apply_theme(self.configuration)
         self.loss_graph.apply_theme(self.configuration)
@@ -1238,8 +1222,6 @@ class TrainingApp:
             self.data_mode_combo.configure(state="readonly")
             self._refresh_task_plugins()
 
-<<<<<<< HEAD
-=======
     def _manual_control_values(self) -> Dict[str, Any]:
         from air_core.training_controls import validate_controls
 
@@ -1304,7 +1286,6 @@ class TrainingApp:
         else:
             self._append_log("Training strategy configured for next run.")
 
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     def start(self) -> None:
         if self.worker is not None and self.worker.is_alive():
             return
@@ -1375,8 +1356,6 @@ class TrainingApp:
             output_paths["logs"],
             "training_overview.csv",
         )
-<<<<<<< HEAD
-=======
         from air_core.training_controls import (
             apply_control_configuration,
             control_path,
@@ -1397,7 +1376,6 @@ class TrainingApp:
             f"{'ON' if live_controls['auto_batch_enabled'] else 'OFF'} "
             "(OFF retains the calibrated/last batch)."
         )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         options = {
             "task": task,
             "data_mode": data_mode,
@@ -1537,10 +1515,7 @@ class TrainingApp:
                 self.active_process = None
                 self.active_process_stop_event = None
                 self.active_control_queue = None
-<<<<<<< HEAD
-=======
             self.runtime_control_path = ""
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             self.messages.put(("done", None))
 
     def _relay_controller_messages(self, source: Any, reason: str) -> str:

@@ -20,10 +20,8 @@ from air_suite.environment import (
     inspect_environment,
 )
 from air_suite.preferences import load_preferences, save_preferences
-<<<<<<< HEAD
-=======
 from air_core.gui.appearance import select_appearance
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+from air_core.version import INFERENCE_VERSION, TRAINER_VERSION
 
 
 def _suite_root() -> str:
@@ -52,16 +50,12 @@ class SuiteLauncher:
         self.version = SUITE_VERSION
         self.root = root
         self.configuration = default_configuration()
-<<<<<<< HEAD
         self.colors = self.configuration["colors"]
-        self.preferences: Dict[str, Any] = load_preferences()
-=======
         self.preferences: Dict[str, Any] = load_preferences()
         select_appearance(
             self.configuration, str(self.preferences["appearance_mode"])
         )
         self.colors = self.configuration["colors"]
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self.executor = ThreadPoolExecutor(
             max_workers=2,
             thread_name_prefix="air-suite-launcher",
@@ -120,11 +114,6 @@ class SuiteLauncher:
             textvariable=self.status_var,
             style="LauncherStatus.TLabel",
         ).pack(side="left")
-        self.ttk.Label(
-            footer,
-            text="Tobias Arlt · Helmholtz-Zentrum Berlin",
-            style="LauncherStatus.TLabel",
-        ).pack(side="right")
 
     def _build_header(self, parent: Any) -> None:
         header = self.ttk.Frame(parent, style="Header.TFrame", padding=12)
@@ -187,7 +176,7 @@ class SuiteLauncher:
 
         trainer = self.ttk.LabelFrame(
             cards,
-            text=f"AIR Trainer v{self.version}",
+            text=f"AIR Trainer v{TRAINER_VERSION}",
             padding=14,
         )
         trainer.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
@@ -209,7 +198,7 @@ class SuiteLauncher:
 
         inference = self.ttk.LabelFrame(
             cards,
-            text="AIR Inference Studio & Batch Processor",
+            text=f"AIR Inference v{INFERENCE_VERSION}",
             padding=14,
         )
         inference.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
@@ -408,9 +397,14 @@ class SuiteLauncher:
     def launch_component(self, script_name: str) -> None:
         script = os.path.join(_suite_root(), script_name)
         try:
+            environment = os.environ.copy()
+            environment["AIR_SUITE_THEME"] = str(
+                self.preferences["appearance_mode"]
+            )
             subprocess.Popen(
                 [sys.executable, script],
                 cwd=_suite_root(),
+                env=environment,
             )
         except OSError as exc:
             self.messagebox.showerror("AIR Suite", str(exc))
@@ -446,8 +440,6 @@ class SuiteLauncher:
         interval = self.tk.StringVar(
             value=str(self.preferences["refresh_interval_seconds"])
         )
-<<<<<<< HEAD
-=======
         appearance = self.tk.StringVar(
             value=str(self.preferences["appearance_mode"])
         )
@@ -464,30 +456,19 @@ class SuiteLauncher:
         self.ttk.Label(
             frame, text="General", style="InfoValue.TLabel"
         ).grid(row=2, column=0, sticky="w", pady=(10, 4))
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
         self.ttk.Checkbutton(
             frame,
             text="Check package and CUDA versions at launcher startup",
             variable=check_environment,
-<<<<<<< HEAD
-        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=3)
-=======
         ).grid(row=3, column=0, columnspan=2, sticky="w", pady=3)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self.ttk.Checkbutton(
             frame,
             text="Refresh system information automatically",
             variable=auto_refresh,
-<<<<<<< HEAD
         ).grid(row=1, column=0, columnspan=2, sticky="w", pady=3)
         self.ttk.Label(frame, text="Refresh interval [s]").grid(
             row=2,
-=======
-        ).grid(row=4, column=0, columnspan=2, sticky="w", pady=3)
-        self.ttk.Label(frame, text="Refresh interval [s]").grid(
-            row=5,
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             column=0,
             sticky="w",
             padx=(24, 8),
@@ -500,20 +481,12 @@ class SuiteLauncher:
             increment=1,
             width=10,
             textvariable=interval,
-<<<<<<< HEAD
         ).grid(row=2, column=1, sticky="w", pady=3)
-=======
-        ).grid(row=5, column=1, sticky="w", pady=3)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self.ttk.Checkbutton(
             frame,
             text="Keep launcher open after starting a component",
             variable=keep_open,
-<<<<<<< HEAD
-        ).grid(row=3, column=0, columnspan=2, sticky="w", pady=3)
-=======
         ).grid(row=6, column=0, columnspan=2, sticky="w", pady=3)
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
 
         path_label = self.ttk.Label(
             frame,
@@ -525,22 +498,14 @@ class SuiteLauncher:
             style="InfoName.TLabel",
         )
         path_label.grid(
-<<<<<<< HEAD
-            row=4,
-=======
             row=7,
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             column=0,
             columnspan=2,
             sticky="w",
             pady=(10, 12),
         )
         buttons = self.ttk.Frame(frame)
-<<<<<<< HEAD
-        buttons.grid(row=5, column=0, columnspan=2, sticky="e")
-=======
         buttons.grid(row=8, column=0, columnspan=2, sticky="e")
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self.ttk.Button(
             buttons,
             text="Cancel",
@@ -556,10 +521,7 @@ class SuiteLauncher:
                 auto_refresh,
                 interval,
                 keep_open,
-<<<<<<< HEAD
-=======
                 appearance,
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
             ),
         ).pack(side="right")
 
@@ -570,10 +532,7 @@ class SuiteLauncher:
         auto_refresh: Any,
         interval: Any,
         keep_open: Any,
-<<<<<<< HEAD
-=======
         appearance: Any,
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
     ) -> None:
         try:
             refresh_interval = float(interval.get())
@@ -596,10 +555,7 @@ class SuiteLauncher:
             "auto_refresh_system_information": bool(auto_refresh.get()),
             "refresh_interval_seconds": refresh_interval,
             "keep_launcher_open": bool(keep_open.get()),
-<<<<<<< HEAD
-=======
             "appearance_mode": str(appearance.get()),
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         }
         try:
             path = save_preferences(self.preferences)
@@ -610,8 +566,6 @@ class SuiteLauncher:
                 parent=dialog,
             )
             return
-<<<<<<< HEAD
-=======
         select_appearance(
             self.configuration, str(self.preferences["appearance_mode"])
         )
@@ -624,7 +578,6 @@ class SuiteLauncher:
             foreground=self.colors["text"],
             insertbackground=self.colors["text"],
         )
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
         self.status_var.set(f"Preferences saved: {path}")
         dialog.destroy()
         self._schedule_system_refresh()

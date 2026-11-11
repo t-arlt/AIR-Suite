@@ -1,17 +1,6 @@
 {
   "suite": "AIR Suite",
-<<<<<<< HEAD
-  "suite_version": "1.3.0",
-  "subtitle": "Autonomous Image Restoration",
-  "author": "Tobias Arlt",
-  "organization": "Helmholtz-Zentrum Berlin",
-  "release_date": "2026-08-26",
-  "components": {
-    "trainer": {
-      "name": "AIR Trainer",
-      "version": "1.3.0",
-=======
-  "suite_version": "2.0.1",
+  "suite_version": "2.0.2",
   "subtitle": "Autonomous Image Restoration",
   "author": "Tobias Arlt",
   "organization": "Helmholtz-Zentrum Berlin",
@@ -19,27 +8,18 @@
   "components": {
     "trainer": {
       "name": "AIR Trainer",
-      "version": "2.0.1",
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+      "version": "2.0.2",
       "legacy_stage": "06",
       "entry_point": "run_trainer.py"
     },
     "inference": {
       "name": "AIR Inference Studio & Batch Processor",
-<<<<<<< HEAD
-      "version": "1.3.0",
-=======
-      "version": "2.0.1",
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+      "version": "2.0.2",
       "entry_point": "run_inference.py"
     },
     "core": {
       "name": "AIR Core",
-<<<<<<< HEAD
-      "version": "1.3.0",
-=======
-      "version": "2.0.1",
->>>>>>> d1f95e9 (Update AIR Suite to v2.0.1)
+      "version": "2.0.2",
       "package": "air_core"
     }
   },
