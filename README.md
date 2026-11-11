@@ -201,9 +201,9 @@ Open [`docs/index.html`](docs/index.html).
 **Author:**
 	Tobias Arlt  
 **Institution:**
-	Helmholtz-Zentrum Berlin für Materialien und Energie (HZB)
-	Hahn-Meitner-Platz 1
-	14109 Berlin
+	Helmholtz-Zentrum Berlin für Materialien und Energie (HZB),
+	Hahn-Meitner-Platz 1,
+	14109 Berlin,
 	Germany
 
 **How to cite:**
