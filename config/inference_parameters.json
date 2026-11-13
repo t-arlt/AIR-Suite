@@ -17,7 +17,7 @@
         "trainer_parameter_file": "config/trainer_parameters.json"
     },
     "model_selection": {
-        "selection_profile": "general",
+        "selection_profile": "denoising",
         "prefer_best_model": true,
         "task_filter": "all",
         "network_compatibility": "architecture"
@@ -30,7 +30,7 @@
         "batch_per_gpu": 2,
         "cpu_batch_size": 1,
         "auto_batch": {
-            "enabled": true,
+            "enabled": false,
             "minimum_per_gpu": 1,
             "maximum_per_gpu": 32,
             "growth_factor": 2,
