@@ -19,10 +19,6 @@
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
-    <div class="author-block">
-      <strong>Tobias Arlt</strong>
-      <span>Helmholtz-Zentrum Berlin</span>
-    </div>
     <nav>
       <span class="nav-section">Practical guides</span>
       <a class="nav-link" href="how_to/index.html">Training &amp; model selection tutorials</a>
@@ -60,7 +56,6 @@
         <p class="eyebrow">AIR Trainer documentation</p>
         <h1>Troubleshooting</h1>
         <p class="lead">Practical diagnosis for environment conflicts, CUDA failures, data pairing, previews and synthetic-to-real transfer.</p>
-        <div class="badges"><span class="badge">OpenMP</span><span class="badge">CUDA</span><span class="badge">Data integrity</span></div>
       </div>
     </header>
     
@@ -82,7 +77,6 @@
 <h3>Preview works but batch processing fails</h3><p>Large recursive datasets may encounter a larger tile batch or a problematic TIFF. Enable auto-batch, retain process retries and inspect the CSV/log for the last completed file.</p>
 <h3>Output values look compressed</h3><p>Check <code>inference.normalization_source</code> and the Trainer real-preview normalization settings. Percentile normalization is robust for display-like restoration but may clip extreme outliers.</p>
 
-    <footer><strong>AIR Suite v2.0.2</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
   </main>
 </body>
 </html>

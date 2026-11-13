@@ -19,10 +19,6 @@
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
-    <div class="author-block">
-      <strong>Tobias Arlt</strong>
-      <span>Helmholtz-Zentrum Berlin</span>
-    </div>
     <nav>
       <span class="nav-section">Practical guides</span>
       <a class="nav-link" href="how_to/index.html">Training &amp; model selection tutorials</a>
@@ -60,7 +56,6 @@
         <p class="eyebrow">AIR Trainer documentation</p>
         <h1>Generators and comparison</h1>
         <p class="lead">Four synthetic data plug-ins, their physical assumptions, mask semantics, compute demands and suitable use cases.</p>
-        <div class="badges"><span class="badge">4 built-in generators</span><span class="badge">Atomic TIFF quartets</span><span class="badge">Adaptive severity</span></div>
       </div>
     </header>
     
@@ -78,7 +73,6 @@
 <p>When adaptive difficulty is enabled, validation progress and hard-sample metadata influence future severity. The exact parameters depend on the generator: noise amplitudes and hot-pixel density for denoising, motion/scale/vibration characteristics for CT motion, and ring count/intensity/width/offset/noise for ring correction.</p>
 <div class="callout warning"><strong>Validation requirement.</strong> Adaptation optimizes performance against the current validation distribution. It does not prove that the generator matches a new detector, beamline, specimen or reconstruction pipeline. Calibrate synthetic ranges with representative real images.</div>
 
-    <footer><strong>AIR Suite v2.0.2</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
-  </main>
+    </main>
 </body>
 </html>

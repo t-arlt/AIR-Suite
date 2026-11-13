@@ -19,10 +19,6 @@
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
-    <div class="author-block">
-      <strong>Tobias Arlt</strong>
-      <span>Helmholtz-Zentrum Berlin</span>
-    </div>
     <nav>
       <span class="nav-section">Practical guides</span>
       <a class="nav-link" href="how_to/index.html">Training &amp; model selection tutorials</a>
@@ -60,7 +56,6 @@
         <p class="eyebrow">AIR Trainer documentation</p>
         <h1>Add your own generator, loss or network</h1>
         <p class="lead">File naming, required interfaces, safety constraints and validation steps for AIR Trainer plug-ins.</p>
-        <div class="badges"><span class="badge">gen_*.py</span><span class="badge">net_*.py</span><span class="badge">loss_*.py</span></div>
       </div>
     </header>
     
@@ -121,7 +116,6 @@ python tests/smoke_test.py</pre>
 <h2>Inference compatibility of a new network</h2>
 <p>No separate inference plug-in is required. A valid Trainer <code>net_*.py</code> is automatically available to AIR Inference. Keep <code>PLUGIN_INFO.name</code>, <code>build_model()</code>, <code>get_model_requirements()</code>, output channels and file contents stable after training. AIR Inference compares the current file hash with the hash stored in the checkpoint.</p>
 
-    <footer><strong>AIR Suite v2.0.2</strong><span>Autonomous Image Restoration</span><span>Tobias Arlt · Helmholtz-Zentrum Berlin</span></footer>
-  </main>
+    </main>
 </body>
 </html>

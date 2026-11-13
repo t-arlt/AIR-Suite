@@ -19,10 +19,6 @@
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
-    <div class="author-block">
-      <strong>Tobias Arlt</strong>
-      <span>Helmholtz-Zentrum Berlin</span>
-    </div>
     <nav>
       <span class="nav-section">Practical guides</span>
       <a class="nav-link" href="how_to/index.html">Training &amp; model selection tutorials</a>
@@ -100,23 +96,6 @@
   <article class="card"><span class="kicker">Hardware</span><h3>CPU, RAM and GPU summary</h3><p>The launcher reports physical/logical CPU cores, total/available/free host memory and each detected NVIDIA GPU with name, VRAM and driver data without creating a PyTorch CUDA context.</p></article>
 </section>
 
-<h2>Shared design principles</h2>
-<section class="grid three">
-  <article class="card"><span class="kicker">Compatibility</span><h3>Shared TIFF and plug-in stack</h3><p>Normalization, signed-8-bit reinterpretation, model discovery and task metadata are shared between Trainer and Inference.</p></article>
-  <article class="card"><span class="kicker">CUDA stability</span><h3>Disposable child processes</h3><p>The GUI owns no CUDA context. Model scans, auto-batch probes and restoration workers run separately and can be terminated after OOM or launch failures.</p></article>
-  <article class="card"><span class="kicker">Traceability</span><h3>Checkpoints and CSV provenance</h3><p>Every restored file is linked to its model, epoch, validation metrics, normalization, tile settings, hardware selection and processing time.</p></article>
-  <article class="card"><span class="kicker">Data safety</span><h3>Original files remain untouched</h3><p>Results are written to a separate task-prefixed folder. Relative subfolder structure and numeric TIFF type are preserved.</p></article>
-  <article class="card"><span class="kicker">Scale</span><h3>Large-image tiled inference</h3><p>Overlapping tiles with weighted blending support images around 2500 × 2500 pixels and larger without requiring a full image on the GPU.</p></article>
-  <article class="card"><span class="kicker">Operation</span><h3>GUI, command line and Python API</h3><p>The same processing engine is available interactively, over SSH and from another Python program.</p></article>
-</section>
-
-<div class="callout warning"><strong>Scientific scope.</strong> Restoration confidence and no-reference indicators are not ground truth. Quantitative tomography conclusions still require representative validation data, acquisition knowledge and domain-specific plausibility checks.</div>
-
-    <footer>
-      <strong>AIR Suite v2.0.2</strong>
-      <span>Autonomous Image Restoration</span>
-      <span>Tobias Arlt · Helmholtz-Zentrum Berlin</span>
-    </footer>
   </main>
 </body>
 </html>
