@@ -27,7 +27,7 @@
       <a class="nav-link " href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
-      <span class="nav-section">AIR Trainer v2.0.2</span>
+      <span class="nav-section">AIR Trainer</span>
       <a class="nav-link active" href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link " href="operation.html">Trainer operation</a>
       <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
@@ -54,7 +54,7 @@
     <header class="page-header">
       <div>
         <p class="eyebrow">Training and model development</p>
-        <h1>AIR Trainer v2.0.2</h1>
+        <h1>AIR Trainer</h1>
         <p class="lead">Paired TIFF restoration training with plug-in CNNs, synthetic generators, selectable objectives and autonomous closed-loop control.</p>
         
       </div>
@@ -65,8 +65,10 @@
   <article class="card"><span class="kicker">Task 2</span><h3>Motion artifacts</h3><p>Projection-inconsistent CT synthesis from translating, scaling and subpixel-vibrating phantoms.</p></article>
   <article class="card"><span class="kicker">Task 3</span><h3>Ring artifacts</h3><p>Full and partial concentric rings, radial irregularity, polarity variation and optional weak noise.</p></article>
 </section>
+<p></p>
+<img src="assets/trainer.PNG" alt="Screenshot of trainer">
 <h2>Role in AIR Suite</h2>
-<p>AIR Trainer v2.0.2 creates and evaluates the checkpoints consumed by AIR Inference. It supports existing paired data, generated data, or both. Generator, CNN and loss plug-ins are selected independently, and multiple CNNs and losses may be combined in one benchmark run. Every CNN/loss candidate receives a fair cumulative processed-sample budget. Validation metrics, samples seen, optimizer steps, performance timing, hardware utilization, batch decisions and previews are saved with the training run.</p>
+<p>AIR Trainer creates and evaluates the checkpoints consumed by AIR Inference. It supports existing paired data, generated data, or both. Generator, CNN and loss plug-ins are selected independently, and multiple CNNs and losses may be combined in one benchmark run. Every CNN/loss candidate receives a fair cumulative processed-sample budget. Validation metrics, samples seen, optimizer steps, performance timing, hardware utilization, batch decisions and previews are saved with the training run.</p>
 <section class="grid three">
   <article class="card"><span class="kicker">Fair comparison</span><h3>Equal samples seen</h3><p>Candidate budgets compensate for earlier sample-count differences so architectures and objectives are compared by processed data rather than epoch count alone.</p></article>
   <article class="card"><span class="kicker">GPU throughput</span><h3>Measured pipeline</h3><p>Data wait, CPU transforms, host-to-device transfer, forward, backward, optimizer, validation, utilization and queue depths are recorded per epoch.</p></article>

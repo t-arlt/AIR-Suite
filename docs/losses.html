@@ -27,7 +27,7 @@
       <a class="nav-link " href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
-      <span class="nav-section">AIR Trainer v2.0.2</span>
+      <span class="nav-section">AIR Trainer</span>
       <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link " href="operation.html">Trainer operation</a>
       <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
@@ -79,7 +79,7 @@
 <ul class="compact"><li><code>mask_loss_scale</code> changes the influence of auxiliary mask supervision.</li><li><code>image_loss_scale</code> changes pixel-domain restoration terms.</li><li><code>detail_loss_scale</code> changes SSIM, gradients, radial gradients and detail-aware terms.</li><li><code>json_severity_weight</code> increases sample weight based on generator metadata.</li></ul>
 <div class="callout"><strong>Controlled comparison.</strong> When benchmarking CNN architectures, keep the loss plug-in and its parameters fixed. When benchmarking losses, keep the CNN, data split, seed, patch size and batch policy fixed.</div>
 
-<div class="callout"><strong>Multi-loss benchmarking in AIR Trainer v2.0.2.</strong> One or more compatible losses may be selected together with one or more CNNs. AIR Trainer creates an independent checkpoint and history for every CNN/loss combination and applies the same cumulative processed-sample budget to support fair comparison.</div>
+<div class="callout"><strong>Multi-loss benchmarking in AIR Trainer.</strong> One or more compatible losses may be selected together with one or more CNNs. AIR Trainer creates an independent checkpoint and history for every CNN/loss combination and applies the same cumulative processed-sample budget to support fair comparison.</div>
   </main>
 </body>
 </html>

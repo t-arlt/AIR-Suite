@@ -15,7 +15,7 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
-        <strong>AIR Suite v2.0.2</strong>
+        <strong>AIR Suite</strong>
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
@@ -27,7 +27,7 @@
       <a class="nav-link active" href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link " href="launcher.html">Suite launcher &amp; diagnostics</a>
-      <span class="nav-section">AIR Trainer v2.0.2</span>
+      <span class="nav-section">AIR Trainer</span>
       <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link " href="operation.html">Trainer operation</a>
       <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
@@ -54,9 +54,9 @@
     <header class="page-header">
       <div>
         <p class="eyebrow">Autonomous Image Restoration</p>
-        <h1>AIR Suite v2.0.2</h1>
-        <p class="lead">AIR Trainer v2.0.2 and AIR Inference Studio & Batch Processor in one shared, plug-in compatible project.</p>
-        <div class="badges"><span class="badge">Trainer + inference</span><span class="badge">Shared CNN plug-ins</span><span class="badge">CPU · CUDA · multi-GPU</span></div>
+        <h1>AIR Suite</h1>
+        <p class="lead">AIR Trainer and AIR Inference Studio & Batch Processor in one shared, plug-in compatible project.</p>
+        <div class="badges"><span class="badge">Trainer + Batch Inference</span><span class="badge">Data Generators</span><span class="badge">CPU · GPU · multi-GPU</span></div>
       </div>
     </header>
     
@@ -64,7 +64,7 @@
   <article class="card suite-card">
     <img class="component-icon" src="assets/icon.png" alt="AIR Trainer icon">
     <span class="kicker">Model development</span>
-    <h3>AIR Trainer v2.0.2</h3>
+    <h3>AIR Trainer</h3>
     <p>Generate or index paired TIFF training data, train multiple CNN plug-ins, compare validation performance and save compatible checkpoints.</p>
     <p><a class="button-link" href="trainer_overview.html">Open Trainer documentation</a></p>
   </article>
@@ -81,7 +81,7 @@
 <p>AIR Suite does not duplicate network architectures. Both applications discover the same <code>net_*.py</code> plug-ins under <code>air_trainer/plugins/networks</code>. Checkpoints record the network name, file hash, base-channel count, task, loss, epoch and validation metrics. AIR Inference reconstructs the model from the same plug-in and checks the checkpoint architecture signature and model weights for compatibility.</p>
 
 <div class="workflow">
-  <div class="step"><strong>Train</strong><br>AIR Trainer v2.0.2</div>
+  <div class="step"><strong>Train</strong><br>AIR Trainer</div>
   <div class="arrow">→</div>
   <div class="step"><strong>Rank</strong><br>Validation loss and metadata</div>
   <div class="arrow">→</div>

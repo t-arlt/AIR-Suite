@@ -27,7 +27,7 @@
       <a class="nav-link " href="index.html">Suite overview</a>
       <a class="nav-link " href="requirements.html">Requirements &amp; installation</a>
       <a class="nav-link active" href="launcher.html">Suite launcher &amp; diagnostics</a>
-      <span class="nav-section">AIR Trainer v2.0.2</span>
+      <span class="nav-section">AIR Trainer</span>
       <a class="nav-link " href="trainer_overview.html">Trainer overview</a>
       <a class="nav-link " href="operation.html">Trainer operation</a>
       <a class="nav-link " href="outputs.html">Trainer data &amp; outputs</a>
@@ -62,6 +62,9 @@
 <h2>Start the launcher</h2>
 <pre>python run_suite.py</pre>
 <p>The launcher provides direct buttons for <strong>AIR Trainer</strong> and <strong>AIR Inference Studio &amp; Batch Processor</strong>. Starting a component creates a separate Python process. The launcher itself does not import PyTorch and does not create a CUDA context.</p>
+
+<p></p>
+<img src="assets/launcher.PNG" alt="Screenshot of launcher">
 
 <h2>Environment status</h2>
 <p>The environment table compares the active interpreter and installed distributions with the AIR reference environment. Package versions are obtained from Python package metadata; NVIDIA information is obtained through <code>nvidia-smi</code>.</p>
