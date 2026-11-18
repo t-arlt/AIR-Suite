@@ -276,7 +276,7 @@ class TrainingApp:
         ).grid(row=0, column=0, sticky="w")
         
         self.header_icon = PngHeaderIcon(header, self.configuration)
-        self.header_icon.place(relx=0.5, rely=0.5, anchor="center")
+        self.header_icon.place(relx=0.1, rely=0.5, anchor="center")
         if not bool(self.configuration["gui"].get("show_header_icon", True)):
             self.header_icon.place_forget()
 

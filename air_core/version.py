@@ -6,7 +6,7 @@ static documentation are synchronized when building a release.
 """
 
 SUITE_NAME = "AIR Suite"
-SUITE_VERSION = "2.0.2"
+SUITE_VERSION = "2.0.3"
 AUTHOR_NAME = "Tobias Arlt"
 INSTITUTE_NAME = "Helmholtz-Zentrum Berlin für Materialien und Energie (HZB)"
 TRAINER_NAME = "AIR Trainer"

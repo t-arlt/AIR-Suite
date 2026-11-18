@@ -176,7 +176,7 @@ class SuiteLauncher:
 
         trainer = self.ttk.LabelFrame(
             cards,
-            text=f"AIR Trainer v{TRAINER_VERSION}",
+            text=f"AIR Trainer",
             padding=14,
         )
         trainer.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
@@ -198,7 +198,7 @@ class SuiteLauncher:
 
         inference = self.ttk.LabelFrame(
             cards,
-            text=f"AIR Inference v{INFERENCE_VERSION}",
+            text=f"AIR Inference",
             padding=14,
         )
         inference.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
