@@ -22,6 +22,7 @@ COMPACT_TESTS: Sequence[str] = (
     "v201_batch_theme_test.py",
     "v201_docs_test.py",
     "v201_gui_controls_test.py",
+    "v203_monitor_graph_gui_test.py",
     "v2_streaming_test.py",
     "v2_documentation_test.py",
     "training_performance_v130_test.py",

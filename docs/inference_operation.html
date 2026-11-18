@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
-  <title>GUI and recursive batch processing · AIR Suite v2.0.2</title>
+  <title>GUI and recursive batch processing · AIR Suite v2.0.3</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="parameter_index.js"></script>
   <script defer src="docs.js"></script>
@@ -15,7 +15,7 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
-        <strong>AIR Suite v2.0.2</strong>
+        <strong>AIR Suite v2.0.3</strong>
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
@@ -72,6 +72,8 @@
 <li>Keep the safe automatic output folder or choose another destination.</li>
 <li>Start processing and monitor file progress, current file, start time and estimated end time.</li>
 </ol>
+<h2>System utilization and graph data</h2>
+<p>GPU and VRAM monitoring displays <strong>all physically detected GPUs</strong>, including GPUs not selected for inference. The selection checkboxes determine processing devices, not monitoring visibility. Left-click any GPU, VRAM, CPU or RAM diagram to open its sampled data series in a table; choose <strong>Export CSV</strong> to save the measurements.</p>
 <h2>Interactive preview</h2>
 <p>The image browser lists all discovered TIFFs in deterministic relative-path order. Use Previous/Next or select any item. The preview supports Fit, 100%, toolbar zoom, cursor-centered mouse-wheel zoom, scrollbars and drag-panning. Double-click opens the PNG in the operating-system default viewer.</p>
 <h2>Network compatibility behavior</h2>

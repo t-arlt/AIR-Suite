@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import importlib
 import multiprocessing as mp
 import os
 import queue
@@ -197,6 +198,7 @@ class TrainingApp:
             self._append_log(f"Plug-in warning: {error}")
 
     def _discover_plugins(self) -> None:
+        importlib.invalidate_caches()
         roots = [project_root(), plugin_root()]
         generators, networks, losses, errors = discover_all_plugins(roots)
         self.generators = generators
@@ -267,18 +269,25 @@ class TrainingApp:
         header = self.header_frame
         header.grid(row=0, column=0, sticky="ew", pady=(0, 6))
         header.grid_propagate(False)
-        header.columnconfigure(0, weight=1)
-        header.columnconfigure(1, weight=0)
+        # Match the Inference header: icon, title, right-aligned actions.
+        header.columnconfigure(1, weight=1)
+        self.header_icon = PngHeaderIcon(header, self.configuration)
+        self.header_icon.grid(row=0, column=0, rowspan=2, padx=(0, 10))
+        if not bool(self.configuration["gui"].get("show_header_icon", True)):
+            self.header_icon.grid_remove()
         ttk.Label(
             header,
             text=APP_NAME,
             style="CompactTitle.TLabel",
-        ).grid(row=0, column=0, sticky="w")
-        
-        self.header_icon = PngHeaderIcon(header, self.configuration)
-        self.header_icon.place(relx=0.1, rely=0.5, anchor="center")
-        if not bool(self.configuration["gui"].get("show_header_icon", True)):
-            self.header_icon.place_forget()
+        ).grid(row=0, column=1, sticky="sw")
+        self.help_button = ttk.Button(
+            header, text="Help", command=self.open_help,
+        )
+        self.help_button.grid(row=0, column=3, rowspan=2, padx=(4, 0))
+        self.settings_button = ttk.Button(
+            header, text="Settings", command=self.open_settings,
+        )
+        self.settings_button.grid(row=0, column=4, rowspan=2, padx=(6, 0))
 
         controls = ttk.Frame(
             container,
@@ -348,17 +357,7 @@ class TrainingApp:
         )
         self.refresh_button.grid(row=0, column=6, sticky="ew", padx=(0, 6))
         self.control_widgets.append(self.refresh_button)
-        self.help_button = ttk.Button(
-            controls,
-            text="Help",
-            command=self.open_help,
-        )
-        self.help_button.grid(
-            row=0,
-            column=7,
-            columnspan=2,
-            sticky="ew",
-        )
+        # Help is in the top header, alongside Settings.
 
         self._path_row(
             controls,
@@ -481,12 +480,7 @@ class TrainingApp:
             style="Danger.TButton",
         )
         self.stop_button.pack(fill="x", pady=(5, 0))
-        self.settings_button = ttk.Button(
-            actions,
-            text="Settings",
-            command=self.open_settings,
-        )
-        self.settings_button.pack(fill="x", pady=(5, 0))
+        # Settings is in the top header; training controls stay here.
 
         # Prominent and always-visible strategy controls, separate from
         # the scientific comparison settings and GPU selectors.
@@ -771,7 +765,7 @@ class TrainingApp:
 
         metrics_frame = ttk.LabelFrame(
             container,
-            text="System utilization · one curve per selected GPU",
+            text="System utilization · all detected GPUs",
             padding=4,
         )
         metrics_frame.grid(row=6, column=0, sticky="nsew")
@@ -1025,12 +1019,21 @@ class TrainingApp:
         return selected
 
     def refresh_plugins(self) -> None:
+        """Rescan generator, network and loss sources and retain selections."""
+        selected = self._generator_by_label(self.generator_var.get())
+        previous_name = selected.name if selected is not None else ""
         self._discover_plugins()
         self._ensure_plugin_defaults(save=True)
+        if previous_name:
+            for record in self.generators:
+                if record.name == previous_name:
+                    self.generator_var.set(record.label)
+                    break
         self._refresh_task_plugins()
         self._append_log(
-            f"Plugins loaded: {len(self.generators)} generators, "
-            f"{len(self.networks)} CNNs and {len(self.losses)} losses."
+            f"Plug-ins rescanned: {len(self.generators)} generators, "
+            f"{len(self.networks)} CNNs and {len(self.losses)} losses. "
+            "Updated source files apply to future training workers."
         )
         for error in self.plugin_errors:
             self._append_log(f"Plugin warning: {error}")
@@ -1145,9 +1148,9 @@ class TrainingApp:
                 ),
             )
         if bool(self.configuration["gui"].get("show_header_icon", True)):
-            self.header_icon.place(relx=0.5, rely=0.5, anchor="center")
+            self.header_icon.grid()
         else:
-            self.header_icon.place_forget()
+            self.header_icon.grid_remove()
         for graph in self.metric_graphs.values():
             graph.apply_theme(self.configuration)
         self._apply_native_colors()
@@ -1658,7 +1661,8 @@ class TrainingApp:
 
     def _monitor_loop(self) -> None:
         while not self.monitor_stop_event.is_set():
-            metrics = collect_system_metrics(self.get_selected_gpu_ids())
+            # Monitoring is independent of the training-device selection.
+            metrics = collect_system_metrics()
             self.messages.put(("metrics", metrics))
             interval = max(
                 0.25,

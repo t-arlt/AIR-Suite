@@ -1011,7 +1011,8 @@ class InferenceApp:
     def _start_monitor(self) -> None:
         def monitor() -> None:
             while not self.monitor_stop.is_set():
-                metrics = collect_system_metrics(self._selected_gpu_ids())
+                # Show all physically detected GPUs, including unselected ones.
+                metrics = collect_system_metrics()
                 self.messages.put(("metrics", metrics))
                 self.monitor_stop.wait(
                     float(self.configuration["gui"]["metric_interval_seconds"])

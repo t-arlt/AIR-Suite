@@ -19,7 +19,11 @@ DOCS = ROOT / "docs"
 
 def main() -> None:
     config = json.loads((ROOT / "config/trainer_parameters.json").read_text())
-    paths = {".".join(path) for path, _value in iter_leaf_values(config)}
+    # Internal controller snapshot keys are intentionally not user settings.
+    paths = {
+        ".".join(path) for path, _value in iter_leaf_values(config)
+        if path and not path[0].startswith("_")
+    }
     index = (DOCS / "parameter_index.js").read_text(encoding="utf-8")
     entries = json.loads(index.split("=", 1)[1].strip().rstrip(";"))
     assert {entry["path"] for entry in entries} == paths

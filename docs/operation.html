@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
-  <title>How to operate AIR Trainer · AIR Suite v2.0.2</title>
+  <title>How to operate AIR Trainer · AIR Suite v2.0.3</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="parameter_index.js"></script>
   <script defer src="docs.js"></script>
@@ -15,7 +15,7 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
-        <strong>AIR Suite v2.0.2</strong>
+        <strong>AIR Suite v2.0.3</strong>
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
@@ -91,6 +91,7 @@
 <p>See the comparison pages for <a href="networks.html">networks</a>, <a href="generators.html">generators</a> and <a href="losses.html">losses</a>.</p>
 
 <h2>5. Review Settings</h2>
+<p>The Settings window offers a <strong>Simple / Full</strong> switch in its header. <strong>Simple</strong> displays a focused selection of frequently used application, training, hardware, generator and loss defaults. <strong>Full</strong> shows every parameter as before, including the complete generator and loss options. Switching views never deletes or resets hidden parameter values. All parameters remain available through the searchable <a href="parameters.html">parameter reference</a>.</p>
 <p>The Settings dialog is divided into application, hardware, training, autonomous strategy, loss, metrics, preview, generator, interface and color groups. Every field displays its default value. Color fields update the GUI immediately; computational parameters apply to the next child process or training round.</p>
 <div class="callout"><strong>Baseline first.</strong> Start with the shipped defaults and one CNN. Confirm that data pairs, normalization and previews are correct before enabling large populations, high generator difficulty or large patches.</div>
 
@@ -100,12 +101,13 @@
   <li>The status cards report round, phase, elapsed runtime, dataset size, active CNN/epoch and best CNN/epoch.</li>
   <li>Validation loss is plotted per CNN/loss candidate.</li>
   <li>Three switchable parameter tabs show network-training, hardware and autonomous-strategy histories.</li>
-  <li>GPU and VRAM plots show one curve for each selected physical GPU; CPU and RAM are shown separately.</li>
+  <li>GPU and VRAM plots show all detected physical GPUs, including devices not selected for training; CPU and RAM are shown separately.</li>
   <li><strong>Controlled stop</strong> requests a safe stop, saves available state and terminates child processes.</li>
 </ul>
 
 
 <h2>Fair samples and performance-oriented training</h2>
+<p><strong>Dataset count and batch size:</strong> Generating additional datasets increases the available samples but does not independently increase the GPU memory required per training sample. Therefore, the number of generated series alone does not trigger new batch calibration. Batch suitability depends on patch size, CNN width, loss, selected GPUs and AMP mode. The first candidate run after Start/Resume performs its safety calibration, and autonomous runtime adjustment may respond to subsequent VRAM measurements if enabled. A change in model, loss, hardware or patch configuration can require recalibration.</p>
 <p>Version 1.3.0 does not use raw epoch count as the primary comparison budget. Each selected CNN/loss candidate is assigned a cumulative target for processed training samples. Candidates that previously processed fewer samples receive a catch-up budget, while all candidates continue from compatible checkpoints independently.</p>
 <p>Batch size is excluded from the scientific hyperparameter search. An isolated probe calibrates a safe upper limit for the selected GPU set, architecture, loss, patch size, network width and AMP mode. When automatic runtime sizing is ON, several consecutive VRAM measurements must fall below or above the configured target band before the batch changes. Confirmed changes proceed conservatively in 10% steps per epoch until VRAM returns to the target band.</p>
 <div class="callout"><strong>Performance interpretation.</strong> A low GPU percentage is not sufficient to diagnose the bottleneck. Use <code>training_overview.csv</code> to compare data-loading, CPU-transform, H2D, forward, backward, optimizer, validation and idle/wait time together with GPU/VRAM, CPU/RAM and queue-depth measurements.</div>
@@ -114,7 +116,9 @@
 <table><thead><tr><th>Element</th><th>Action</th></tr></thead><tbody>
 <tr><td>Dataset status card</td><td>Open the active dataset folder in the operating-system file manager.</td></tr>
 <tr><td>Preview image</td><td>Open the indexed PNG in the default image viewer.</td></tr>
-<tr><td>Validation-loss graph</td><td>Open a read-only copy of the training overview CSV.</td></tr>
+<tr><td>Any graph (left-click)</td><td>Open a read-only table of the plotted series and optionally export CSV. Parameter diagrams show raw values, even when their curves are normalized for display.</td></tr>
+<tr><td>Validation-loss graph (right-click)</td><td>Open a read-only copy of the full training overview CSV.</td></tr>
+<tr><td>Reload plug-ins</td><td>Rescan all <code>gen_*.py</code>, <code>net_*.py</code> and <code>loss_*.py</code> sources. Existing selections are retained where possible; changes apply to subsequently launched training workers.</td></tr>
 <tr><td>Help</td><td>Open this HTML documentation in the default browser.</td></tr>
 </tbody></table>
 

@@ -47,9 +47,9 @@ def available_gpu_descriptions() -> List[Tuple[int, str]]:
 
 
 def query_nvidia_metrics(
-    selected_gpu_ids: Sequence[int],
+    selected_gpu_ids: Optional[Sequence[int]] = None,
 ) -> Dict[str, Any]:
-    """Return per-GPU utilization and per-GPU VRAM percentages."""
+    """Return GPU and VRAM percentages; None includes all physical GPUs."""
     output = _run_nvidia_smi(
         [
             "--query-gpu=index,utilization.gpu,memory.used,memory.total",
@@ -57,8 +57,11 @@ def query_nvidia_metrics(
         ],
         timeout=2.0,
     )
-    selected = set(int(value) for value in selected_gpu_ids)
-    if not selected:
+    selected = (
+        None if selected_gpu_ids is None
+        else {int(value) for value in selected_gpu_ids}
+    )
+    if selected is not None and not selected:
         return {"gpu": {}, "vram": {}}
     gpu_values: Dict[str, float] = {}
     vram_values: Dict[str, float] = {}
@@ -73,7 +76,7 @@ def query_nvidia_metrics(
             total = float(parts[3])
         except ValueError:
             continue
-        if index not in selected:
+        if selected is not None and index not in selected:
             continue
         gpu_values[str(index)] = utilization
         if total > 0.0:
@@ -81,8 +84,10 @@ def query_nvidia_metrics(
     return {"gpu": gpu_values, "vram": vram_values}
 
 
-def collect_system_metrics(selected_gpu_ids: Sequence[int]) -> Dict[str, Any]:
-    """Collect per-GPU GPU/VRAM and host CPU/RAM utilization."""
+def collect_system_metrics(
+    selected_gpu_ids: Optional[Sequence[int]] = None,
+) -> Dict[str, Any]:
+    """Collect all GPU data by default; filter only when explicitly asked."""
     values = query_nvidia_metrics(selected_gpu_ids)
     values["cpu"] = None
     values["ram"] = None

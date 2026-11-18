@@ -1,0 +1,121 @@
+{
+  "release": "AIR Suite 2.0.3 – updated GUI and monitoring",
+  "input": "AIR_Suite_v2.0.3.zip",
+  "output": "AIR_Suite_v2.0.3_updated.zip",
+  "source_of_truth": "user-uploaded AIR_Suite_v2.0.3.zip",
+  "changes": [
+    "Trainer header uses Inference icon-title-help-settings layout.",
+    "Trainer and Inference GPU/VRAM graphs monitor all detected GPUs.",
+    "All graph classes offer read-only table view and CSV export.",
+    "Generator, network and loss plugin reload scans fresh source.",
+    "Trainer Settings supports Simple and Full parameter modes.",
+    "Help and version labels updated consistently to 2.0.3.",
+    "Batch size does not depend on number of generated datasets alone."
+  ],
+  "checks": [
+    {
+      "name": "v203_monitor_graph_gui_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "gui_smoke_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "inference_gui_smoke_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "launcher_gui_smoke_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "v201_gui_controls_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "v201_batch_theme_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "plugin_contract_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "shared_core_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "batch_probe_isolation_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "v2_training_controls_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "v2_streaming_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "inference_integration_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "multi_loss_training_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "cpu_integration_suite.py",
+      "status": "passed"
+    },
+    {
+      "name": "documentation_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "v2_documentation_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "suite_documentation_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "v201_docs_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "english_interface_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "python_api_import_test.py",
+      "status": "passed"
+    },
+    {
+      "name": "inference_gui_workflow_test.py",
+      "status": "passed"
+    }
+  ],
+  "python_validation": {
+    "grammars": [
+      "available Python interpreter",
+      "Python 3.9"
+    ],
+    "source_files_compiled": 144,
+    "actual_python": "Python 3.13.5",
+    "windows_runtime": "not tested",
+    "cuda_multi_gpu": "not tested; nvidia-smi output simulated in test",
+    "actual_hardware": "CPU-only test environment"
+  },
+  "integrity": {
+    "original_images_preserved": 7,
+    "original_noncache_files_preserved": 219,
+    "documentation_nested_archive_synchronized": true
+  },
+  "known_limits": [
+    "The all-in-one test runner exceeded its time limit; the listed component tests completed separately.",
+    "Runtime behavior on Windows and real NVIDIA multi-GPU hardware still requires tests on the target host."
+  ]
+}

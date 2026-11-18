@@ -25,6 +25,41 @@ from air_trainer.core.plugin_registry import (
 from air_core.gui.widgets import ScrollableFrame
 
 
+# Basic view is deliberately small; Full view still exposes every setting.
+# Plug-in-specific fine tuning remains available in Full mode.
+SIMPLE_PARAMETER_PATHS = {
+    ("appearance", "mode"),
+    ("application", "continuous_training"),
+    ("application", "max_training_rounds"),
+    ("application", "seed"),
+    ("application", "default_data_mode"),
+    ("hardware", "device_mode"),
+    ("hardware", "use_amp"),
+    ("hardware", "batch_per_gpu"),
+    ("hardware", "auto_batch", "enabled"),
+    ("hardware", "num_workers"),
+    ("hardware", "num_workers_windows"),
+    ("training", "learning_rate"),
+    ("training", "weight_decay"),
+    ("training", "patch_size"),
+    ("training", "base_channels"),
+    ("training", "epochs_per_round"),
+    ("training", "new_series_per_round"),
+    ("training", "validation_fraction"),
+    ("training", "augmentation_strength"),
+    ("training", "normalization"),
+    ("training", "train_immediately_on_resume"),
+    ("adaptive", "enabled"),
+    ("adaptive", "dynamic_batch", "enabled"),
+    ("adaptive", "training_budget", "samples_per_candidate"),
+    ("adaptive", "difficulty", "enabled"),
+    ("generator", "num_workers_gen"),
+    ("generator", "queue_size"),
+    ("preview", "save_validation_preview"),
+    ("performance", "enabled"),
+}
+
+
 @dataclass
 class FieldBinding:
     """Variable and metadata for one editable leaf value."""
@@ -94,6 +129,8 @@ class SettingsDialog:
         self.window.protocol("WM_DELETE_WINDOW", self.cancel)
         self.search_var = tk.StringVar()
         self.category_var = tk.StringVar()
+        # Default Full preserves the previous Settings experience.
+        self.full_parameters_var = tk.BooleanVar(value=False)
         self._build()
 
     @staticmethod
@@ -378,11 +415,25 @@ class SettingsDialog:
             ),
             style="CompactSub.TLabel",
         ).grid(row=1, column=0, sticky="w")
+        switch = ttk.Frame(top, style="Header.TFrame")
+        switch.grid(row=0, column=1, rowspan=2, sticky="e", padx=(20, 0))
         ttk.Label(
-            top,
-            text=self.parameter_path,
-            style="CompactSub.TLabel",
-        ).grid(row=0, column=1, rowspan=2, sticky="e", padx=(20, 0))
+            switch, text="Simple", style="CompactSub.TLabel"
+        ).pack(side="left", padx=(0, 6))
+        self.mode_toggle = self.tk.Canvas(
+            switch, width=54, height=26, highlightthickness=0,
+            borderwidth=0, takefocus=True, cursor="hand2",
+        )
+        self.mode_toggle.pack(side="left")
+        self.mode_toggle.bind("<Button-1>", self._toggle_parameter_mode)
+        self.mode_toggle.bind("<space>", self._toggle_parameter_mode)
+        self.mode_toggle.bind("<Return>", self._toggle_parameter_mode)
+        ttk.Label(
+            switch, text="Full", style="CompactSub.TLabel"
+        ).pack(side="left", padx=(6, 0))
+        ttk.Label(
+            top, text=self.parameter_path, style="CompactSub.TLabel"
+        ).grid(row=2, column=0, columnspan=2, sticky="w", pady=(3, 0))
 
         body = ttk.Panedwindow(outer, orient="horizontal")
         body.pack(fill="both", expand=True)
@@ -457,13 +508,50 @@ class SettingsDialog:
             highlightbackground=colors["moonlight"],
         )
         self.scroll.apply_theme(self.working)
+        self._draw_mode_toggle()
+
+    def _draw_mode_toggle(self) -> None:
+        """Draw the Simple / Full sliding switch in the active palette."""
+        colors = self.working["colors"]
+        canvas = self.mode_toggle
+        canvas.delete("all")
+        canvas.configure(background=colors["panel_alt"])
+        full = bool(self.full_parameters_var.get())
+        canvas.create_oval(2, 2, 52, 24, fill=colors["input"],
+                           outline=colors["border"])
+        canvas.create_rectangle(13, 2, 41, 24, fill=colors["input"],
+                                outline="")
+        if full:
+            canvas.create_oval(29, 3, 51, 23, fill=colors["accent"],
+                               outline=colors["accent"])
+        else:
+            canvas.create_oval(3, 3, 25, 23, fill=colors["muted"],
+                               outline=colors["muted"])
+
+    def _toggle_parameter_mode(self, _event: Any = None) -> None:
+        self.full_parameters_var.set(not self.full_parameters_var.get())
+        self._draw_mode_toggle()
+        self._refresh_categories()
+
+    def _visible_paths(self, label: str) -> List[Tuple[str, ...]]:
+        paths = self.category_paths.get(label, [])
+        if self.full_parameters_var.get():
+            return list(paths)
+        return [
+            path for path in paths
+            if path in SIMPLE_PARAMETER_PATHS
+            or path[:2] == ("loss", "default_by_task")
+        ]
 
     def _refresh_categories(self, *_args: Any) -> None:
         query = self.search_var.get().strip().lower()
         current = self.category_var.get()
         self.category_list.delete(0, "end")
         labels = []
-        for label, paths in self.category_paths.items():
+        for label in self.category_paths:
+            paths = self._visible_paths(label)
+            if not paths:
+                continue
             searchable = " ".join(
                 [label, *[" ".join(path) for path in paths]]
             ).lower()
@@ -495,7 +583,7 @@ class SettingsDialog:
     def _render_category(self, label: str) -> None:
         self._clear_editor()
         ttk = self.ttk
-        paths = self.category_paths.get(label, [])
+        paths = self._visible_paths(label)
         for row, path in enumerate(paths):
             value = get_nested(self.working, path)
             metadata = field_metadata(path, value)
@@ -564,7 +652,7 @@ class SettingsDialog:
         metadata: Dict[str, Any],
     ) -> FieldBinding:
         ttk = self.ttk
-        row = list(self.category_paths[self.category_var.get()]).index(path) * 2
+        row = self._visible_paths(self.category_var.get()).index(path) * 2
         widget_type = str(metadata["widget"])
         if widget_type == "boolean":
             variable = self.tk.BooleanVar(value=bool(value))
@@ -746,7 +834,7 @@ class SettingsDialog:
     def reset_category(self) -> None:
         defaults = self.defaults
         label = self.category_var.get()
-        for path in self.category_paths.get(label, []):
+        for path in self._visible_paths(label):
             try:
                 value = get_nested(defaults, path)
             except Exception:

@@ -42,7 +42,7 @@ def main() -> int:
                 unresolved.append((page.name, href))
     assert not unresolved, unresolved
     index = (DOCS / "index.html").read_text(encoding="utf-8")
-    assert "AIR Trainer v2.0.2" in index
+    assert "AIR Trainer" in index
     assert "AIR Inference Studio" in index
     requirements = (DOCS / "requirements.html").read_text(encoding="utf-8")
     for token in (

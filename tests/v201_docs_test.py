@@ -34,7 +34,11 @@ def main() -> None:
     docs = ROOT / "docs"
     config = json.loads((ROOT / "config/trainer_parameters.json")
                         .read_text(encoding="utf-8"))
-    expected = {".".join(p) for p, _value in iter_leaf_values(config)}
+    # Private controller snapshots are not editable user-facing parameters.
+    expected = {
+        ".".join(path) for path, _value in iter_leaf_values(config)
+        if path and not path[0].startswith("_")
+    }
     index = (docs / "parameter_index.js").read_text(encoding="utf-8")
     entries = json.loads(index.split("=", 1)[1].strip().rstrip(";"))
     assert len(entries) == len(expected), (len(entries), len(expected))

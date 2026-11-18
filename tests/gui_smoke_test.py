@@ -31,9 +31,13 @@ def main() -> None:
     # users can add the provided artwork later.
     if int(app.header_icon.label.cget("highlightthickness")) != 0:
         raise RuntimeError("The header icon has an unwanted outline.")
-    placement = app.header_icon.label.place_info()
-    if placement.get("relx") != "0.5" or placement.get("rely") != "0.5":
-        raise RuntimeError("The header icon is not centered in the header.")
+    placement = app.header_icon.label.grid_info()
+    if int(placement.get("column", -1)) != 0:
+        raise RuntimeError("The Trainer icon must precede the title.")
+    if app.help_button.master is not app.header_frame:
+        raise RuntimeError("Help must be in the Trainer header.")
+    if app.settings_button.master is not app.header_frame:
+        raise RuntimeError("Settings must be in the Trainer header.")
     if set(app.data_mode_combo["values"]) != set(DATA_MODE_LABELS.values()):
         raise RuntimeError("Not all three data modes are listed.")
     if not app.real_entry.winfo_exists():

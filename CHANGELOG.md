@@ -5,6 +5,21 @@ versioning from AIR Suite v1.0.0 onward. Earlier AIR Trainer development stages
 are retained for traceability.
 
 
+## [2.0.3] - 2026-11-18 (GUI and monitoring update)
+
+- Aligned the AIR Trainer header with the existing AIR Inference header:
+  icon first, title second, Help and Settings on the right.
+- Monitor GPU/VRAM utilization of all detected GPUs, independently of the
+  selected training or inference devices.
+- Added click-to-view data tables and optional CSV export to all shared
+  Matplotlib graphs (system metrics, loss and training-parameter histories).
+- Confirmed that Reload plug-ins rescans generators, networks and losses;
+  retained existing selections and logged the scope of the reload.
+- Added a Simple / Full settings toggle without altering Full-mode defaults
+  or removing any parameters. Updated English operational help.
+- Confirmed that additional generated datasets alone do not require GPU
+  batch-size recalibration; changes in model, loss, patch and hardware can.
+
 ## [2.0.2] - 2026-11-11
 
 ### Source repair and compatibility

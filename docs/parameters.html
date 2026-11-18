@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Tobias Arlt, Helmholtz-Zentrum Berlin">
-  <title>Parameter reference · AIR Suite v2.0.2</title>
+  <title>Parameter reference · AIR Suite v2.0.3</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="parameter_index.js"></script>
   <script defer src="docs.js"></script>
@@ -15,7 +15,7 @@
     <a class="brand" href="index.html">
       <img src="assets/suite_icon.png" alt="AIR Suite icon">
       <span class="brand-text">
-        <strong>AIR Suite v2.0.2</strong>
+        <strong>AIR Suite v2.0.3</strong>
         <small>Autonomous Image Restoration</small>
       </span>
     </a>
@@ -60,7 +60,7 @@
     </header>
     
 <h2>How to use this reference</h2>
-<p>The configuration file is <code>config/trainer_parameters.json</code>. The GUI Settings dialog exposes the same values with default indicators and validation controls. Computational changes usually apply to the next child process or training round; color changes apply immediately.</p>
+<p>The configuration file is <code>config/trainer_parameters.json</code>. The GUI Settings dialog offers Simple and Full modes. Simple shows a curated subset of key controls; Full exposes all values with default indicators and validation controls. Switching modes preserves hidden settings. Computational changes usually apply to the next child process or training round; color changes apply immediately.</p>
 <div class="grid three">
   <article class="card"><h3><a href="parameters_core.html">Core, hardware and training</a></h3><p>Application lifecycle, CUDA, auto-batch, optimizer, augmentation, normalization, metrics and basic preview settings.</p></article>
   <article class="card"><h3><a href="parameters_adaptive.html">Autonomous strategy</a></h3><p>Dynamic schedule, batch adaptation, patch curriculum, network scaling, tournament, difficulty, replay and hyperparameter search.</p></article>

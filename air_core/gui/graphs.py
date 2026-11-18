@@ -10,6 +10,8 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 
+from air_core.gui.graph_table import bind_graph_table
+
 
 def _graph_palette(configuration: Dict[str, Any], primary: str) -> List[str]:
     colors = configuration["colors"]
@@ -67,6 +69,10 @@ class MetricGraph:
             maxlen=int(configuration["gui"]["metric_history"])
         )
         self.current: Optional[float] = None
+        self.total_samples = 0
+        self.sample_numbers: Deque[int] = deque(
+            maxlen=int(configuration["gui"]["metric_history"])
+        )
         self.frame = ttk.Frame(parent, style="Inner.TFrame", padding=2)
         self.figure = Figure(figsize=(3.0, 0.95), dpi=100)
         self.axis = self.figure.add_subplot(111)
@@ -74,6 +80,10 @@ class MetricGraph:
         self.widget = self.canvas.get_tk_widget()
         self.widget.pack(fill="both", expand=True)
         self.apply_theme(configuration)
+        bind_graph_table(
+            self, f"{title} history", self.table_data,
+            "Sample number and measured utilization (%) in chronological order.",
+        )
 
     def grid(self, **kwargs: Any) -> None:
         self.frame.grid(**kwargs)
@@ -84,6 +94,7 @@ class MetricGraph:
         maximum = max(10, int(configuration["gui"]["metric_history"]))
         if self.values.maxlen != maximum:
             self.values = deque(self.values, maxlen=maximum)
+            self.sample_numbers = deque(self.sample_numbers, maxlen=maximum)
         colors = configuration["colors"]
         background = colors["graph_background"]
         self.figure.patch.set_facecolor(background)
@@ -98,12 +109,23 @@ class MetricGraph:
         self.canvas.draw_idle()
 
     def add_value(self, value: Optional[float]) -> None:
+        self.total_samples += 1
+        self.sample_numbers.append(self.total_samples)
         if value is None or not np.isfinite(value):
             self.current = None
+            self.values.append(float("nan"))
         else:
             self.current = float(np.clip(value, 0.0, 100.0))
             self.values.append(self.current)
         self._redraw()
+
+    def table_data(self) -> Tuple[List[str], List[List[Any]]]:
+        """Return raw utilization samples in plotted order."""
+        return (
+            ["Sample", f"{self.title} (%)"],
+            [[number, value] for number, value in
+             zip(self.sample_numbers, self.values)],
+        )
 
     def _style_axis(self) -> None:
         colors = self.configuration["colors"]
@@ -187,6 +209,10 @@ class MultiMetricGraph:
         self.configuration = configuration
         self.values: Dict[str, Deque[float]] = {}
         self.current: Dict[str, float] = {}
+        self.total_samples = 0
+        self.sample_numbers: Deque[int] = deque(
+            maxlen=int(configuration["gui"]["metric_history"])
+        )
         self.frame = ttk.Frame(parent, style="Inner.TFrame", padding=2)
         self.figure = Figure(figsize=(3.0, 0.95), dpi=100)
         self.axis = self.figure.add_subplot(111)
@@ -194,6 +220,11 @@ class MultiMetricGraph:
         self.widget = self.canvas.get_tk_widget()
         self.widget.pack(fill="both", expand=True)
         self.apply_theme(configuration)
+        bind_graph_table(
+            self, f"{title} by GPU", self.table_data,
+            "All detected physical GPUs; sampled utilization in percent. "
+            "Blank cells indicate unavailable measurements.",
+        )
 
     def grid(self, **kwargs: Any) -> None:
         self.frame.grid(**kwargs)
@@ -205,6 +236,7 @@ class MultiMetricGraph:
             key: deque(history, maxlen=maximum)
             for key, history in self.values.items()
         }
+        self.sample_numbers = deque(self.sample_numbers, maxlen=maximum)
         colors = configuration["colors"]
         self.figure.set_facecolor(colors["graph_background"])
         self.figure.patch.set_alpha(1.0)
@@ -217,31 +249,43 @@ class MultiMetricGraph:
         self._redraw()
 
     def add_values(self, values: Dict[str, Any]) -> None:
+        """Store synchronized history for every detected physical GPU."""
         maximum = max(10, int(self.configuration["gui"]["metric_history"]))
-        active_keys = {str(gpu_id) for gpu_id in values}
-        self.values = {
-            key: history
-            for key, history in self.values.items()
-            if key in active_keys
-        }
-        self.current = {
-            key: value
-            for key, value in self.current.items()
-            if key in active_keys
-        }
-        for gpu_id, raw_value in sorted(values.items()):
+        self.total_samples += 1
+        previous_length = len(self.sample_numbers)
+        self.sample_numbers.append(self.total_samples)
+        parsed: Dict[str, float] = {}
+        for gpu_id, raw_value in values.items():
             try:
                 value = float(raw_value)
             except (TypeError, ValueError):
                 continue
-            if not np.isfinite(value):
-                continue
-            key = str(gpu_id)
-            history = self.values.setdefault(key, deque(maxlen=maximum))
-            clipped = float(np.clip(value, 0.0, 100.0))
-            history.append(clipped)
-            self.current[key] = clipped
+            if np.isfinite(value):
+                parsed[str(gpu_id)] = float(np.clip(value, 0.0, 100.0))
+        for key in parsed:
+            if key not in self.values:
+                self.values[key] = deque(
+                    [float("nan")] * previous_length, maxlen=maximum
+                )
+        for key, history in self.values.items():
+            history.append(parsed.get(key, float("nan")))
+        self.current = parsed
         self._redraw()
+
+    def table_data(self) -> Tuple[List[str], List[List[Any]]]:
+        """Return synchronized history for each physical GPU."""
+        keys = sorted(
+            self.values,
+            key=lambda value: (0, int(value)) if value.isdigit()
+            else (1, value),
+        )
+        columns = ["Sample"] + [f"GPU {key} (%)" for key in keys]
+        series = [list(self.values[key]) for key in keys]
+        rows = [
+            [sample] + [values[index] for values in series]
+            for index, sample in enumerate(self.sample_numbers)
+        ]
+        return columns, rows
 
     def _redraw(self) -> None:
         colors = self.configuration["colors"]
@@ -332,13 +376,19 @@ class LossGraph:
         self.widget = self.canvas.get_tk_widget()
         self.widget.pack(fill="both", expand=True)
         self.apply_theme(configuration)
+        bind_graph_table(
+            self, "Training and validation loss", self.table_data,
+            "Raw loss values per epoch and CNN/loss candidate. "
+            "Different loss definitions are not directly comparable.",
+        )
 
     def grid(self, **kwargs: Any) -> None:
         self.frame.grid(**kwargs)
 
     def bind_open(self, callback: Any) -> None:
-        """Make the graph clickable, for example to open the overview CSV."""
-        self.widget.bind("<Button-1>", callback)
+        """Keep a right-click shortcut to the complete training overview CSV."""
+        # Preserve the overview-CSV shortcut without replacing the graph table.
+        self.widget.bind("<Button-3>", callback, add="+")
         self.widget.configure(cursor="hand2")
 
     def apply_theme(self, configuration: Dict[str, Any]) -> None:
@@ -369,6 +419,27 @@ class LossGraph:
             "validation": list(history.get("validation", [])),
         }
         self._redraw()
+
+    def table_data(self) -> Tuple[List[str], List[List[Any]]]:
+        candidates = sorted(self.histories.items())
+        columns = ["Epoch"]
+        for name, _history in candidates:
+            columns.extend([f"{name} - Train", f"{name} - Validation"])
+        length = max(
+            (len(series) for _name, history in candidates
+             for series in (history.get("train", []),
+                            history.get("validation", []))),
+            default=0,
+        )
+        rows: List[List[Any]] = []
+        for index in range(length):
+            row: List[Any] = [index + 1]
+            for _name, history in candidates:
+                for key in ("train", "validation"):
+                    values = history.get(key, [])
+                    row.append(values[index] if index < len(values) else None)
+            rows.append(row)
+        return columns, rows
 
     def _redraw(self) -> None:
         colors = self.configuration["colors"]
@@ -463,6 +534,10 @@ class HyperparameterGraph:
         self.widget = self.canvas.get_tk_widget()
         self.widget.pack(fill="both", expand=True)
         self.apply_theme(configuration)
+        bind_graph_table(
+            self, "Autonomous training history", self.table_data,
+            "Raw values; each plotted series is independently normalized.",
+        )
 
     def grid(self, **kwargs: Any) -> None:
         self.frame.grid(**kwargs)
@@ -542,6 +617,36 @@ class HyperparameterGraph:
                 running = max(running, epoch)
             epochs.append(epoch if epoch > 0 else index + 1)
         return np.asarray(epochs, dtype=np.int64)
+
+    def table_data(self) -> Tuple[List[str], List[List[Any]]]:
+        columns = [
+            "Epoch", "Learning rate", "Weight decay", "Patch",
+            "Base channels", "Difficulty", "New series", "Epochs/round",
+            "Mask-loss scale", "Image-loss scale", "Detail-loss scale",
+            "Augmentation",
+        ]
+        epochs = self._entry_epochs()
+        rows = []
+        for epoch, entry in zip(epochs, self.history):
+            row = [
+                int(epoch),
+                self._median_network_value(entry, "learning_rate"),
+                self._median_network_value(entry, "weight_decay"),
+            ]
+            for name in ("patch_size", "base_channels", "difficulty",
+                         "new_series", "epochs"):
+                try:
+                    row.append(float(entry.get(name, float("nan"))))
+                except (TypeError, ValueError):
+                    row.append(float("nan"))
+            row.extend([
+                self._median_network_value(entry, "mask_loss_scale"),
+                self._median_network_value(entry, "image_loss_scale"),
+                self._median_network_value(entry, "detail_loss_scale"),
+                self._median_network_value(entry, "augmentation_strength"),
+            ])
+            rows.append(row)
+        return columns, rows
 
     def _redraw(self) -> None:
         colors = self.configuration["colors"]
@@ -692,6 +797,11 @@ class CandidateParameterGraph:
         self.widget = self.canvas.get_tk_widget()
         self.widget.pack(fill="both", expand=True)
         self.apply_theme(configuration)
+        bind_graph_table(
+            self, title, self.table_data,
+            "Raw per-epoch median across candidates. Each plotted series "
+            "is independently normalized for display.",
+        )
 
     def grid(self, **kwargs: Any) -> None:
         self.frame.grid(**kwargs)
@@ -816,6 +926,21 @@ class CandidateParameterGraph:
                 else float("nan")
             )
         return np.asarray(values, dtype=np.float64)
+
+    def table_data(self) -> Tuple[List[str], List[List[Any]]]:
+        definitions = self._definitions()
+        epochs = np.asarray(sorted({
+            epoch for candidate in self.records.values()
+            for epoch in candidate
+        }), dtype=np.int64)
+        columns = ["Epoch"] + [name for name, _path in definitions]
+        values = [self._median_series(epochs, path)
+                  for _name, path in definitions]
+        rows = [
+            [int(epoch)] + [series[index] for series in values]
+            for index, epoch in enumerate(epochs)
+        ]
+        return columns, rows
 
     def _redraw(self) -> None:
         colors = self.configuration["colors"]

@@ -194,7 +194,17 @@ def import_plugin_module(path: str, prefix: str = "air_plugin") -> Any:
         raise ImportError(f"Could not create an import spec: {absolute}")
     module = importlib.util.module_from_spec(spec)
     sys.modules[module_name] = module
-    spec.loader.exec_module(module)
+    try:
+        # Load from current source, not a potentially stale timestamp-based
+        # __pycache__ entry. Required for reliable same-session plug-in reload.
+        source = spec.loader.get_source(module_name)
+        if source is None:
+            spec.loader.exec_module(module)
+        else:
+            exec(compile(source, absolute, "exec"), module.__dict__)
+    except BaseException:
+        sys.modules.pop(module_name, None)
+        raise
     return module
 
 
