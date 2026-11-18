@@ -67,8 +67,8 @@ class SuiteLauncher:
         self.status_var = tk.StringVar(value="Ready")
 
         root.title(f"AIR Suite v{self.version}")
-        root.geometry("1120x760")
-        root.minsize(920, 650)
+        root.geometry("920x680")
+        root.minsize(920, 680)
         apply_ttk_theme(root, self.configuration)
         root.protocol("WM_DELETE_WINDOW", self.close)
         self._configure_launcher_styles()

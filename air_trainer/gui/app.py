@@ -110,6 +110,16 @@ class TrainingApp:
             int(gui["minimum_width"]),
             int(gui["minimum_height"]),
         )
+        try:
+            if sys.platform.startswith("win"):
+                self.root.state("zoomed")
+            else:
+                self.root.attributes("-zoomed", True)
+        except Exception:
+            self.root.geometry(
+                f"{self.root.winfo_screenwidth()}x"
+                f"{self.root.winfo_screenheight()}"
+            )
         self.style = apply_ttk_theme(self.root, self.configuration)
 
         self.messages: "queue.Queue[Tuple[str, Any]]" = queue.Queue()
